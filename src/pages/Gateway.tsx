@@ -5,27 +5,33 @@ import "./Gateway.css";
 
 const scenes = [
   {
-    marker: "SIGNAL FOUND · CASABLANCA, MA",
+    marker: "SOURCE MATERIAL · CASABLANCA, MA",
     title: "Aziz Maaizate",
     description:
-      "Systems & security engineer. Building custom software, useful automation, and tools that reach all the way down to the hardware.",
-    label: "IDENTITY",
+      "Every build starts with a signal: curiosity, a difficult problem, and the code to make an idea real.",
+    label: "SOURCE · IDEAS + CODE",
   },
   {
-    marker: "FROM REGISTERS TO REAL PRODUCTS",
-    title: "Break it. Understand it. Build it better.",
+    marker: "SYSTEMS COMING TOGETHER",
+    title: "Code becomes a world.",
     description:
-      "Custom ERP platforms, Linux hardware telemetry, data pipelines, and reliable web applications — connected by curiosity.",
-    label: "THE WORK",
+      "Interfaces, automation, Linux systems, and security tools — connected into one interactive portfolio.",
+    label: "BUILD · SYSTEMS + INTERFACE",
   },
   {
-    marker: "PORTFOLIO GATEWAY · READY",
-    title: "Follow the signal.",
+    marker: "EXPERIENCE COMPILED · READY",
+    title: "Step inside the build.",
     description:
-      "Step inside for projects, systems, experiments, and the details behind each build.",
-    label: "OPEN PORTFOLIO",
+      "Explore the finished work: projects, experiments, tools, and the details behind how they were made.",
+    label: "RUN · PORTFOLIO",
   },
 ];
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const smoothstep = (start: number, end: number, value: number) => {
+  const t = clamp01((value - start) / (end - start));
+  return t * t * (3 - 2 * t);
+};
 
 const Gateway = () => {
   const navigate = useNavigate();
@@ -97,29 +103,30 @@ const Gateway = () => {
 
         if (!enteringRef.current) {
           if (!prefersReducedMotion) {
+            const previewIn = smoothstep(0.28, 0.9, progress);
+            const portalIn = smoothstep(0.62, 0.97, progress);
             stage.style.setProperty("--world-progress", progress.toFixed(4));
-            stage.style.setProperty("--world-lift", `${-progress * 84}px`);
-            stage.style.setProperty("--world-turn", `${progress * 40}deg`);
-            stage.style.setProperty("--world-tilt", `${-12 + progress * 24}deg`);
-            stage.style.setProperty("--core-turn", `${progress * 92}deg`);
+            stage.style.setProperty("--world-lift", `${-progress * 34}px`);
+            stage.style.setProperty("--world-turn", `${(progress - 0.5) * 16}deg`);
+            stage.style.setProperty("--world-tilt", `${-8 + progress * 13}deg`);
+            stage.style.setProperty("--build-progress", progress.toFixed(4));
+            stage.style.setProperty("--build-turn", `${(0.5 - progress) * 22}deg`);
+            stage.style.setProperty("--code-shift", `${-progress * 86}px`);
+            stage.style.setProperty("--modules-shift", `${(0.5 - progress) * 52}px`);
+            stage.style.setProperty("--preview-shift", `${(1 - previewIn) * 108}px`);
+            stage.style.setProperty("--preview-scale", `${0.7 + previewIn * 0.3}`);
+            stage.style.setProperty("--preview-opacity", `${smoothstep(0.28, 0.72, progress)}`);
+            stage.style.setProperty("--code-opacity", `${1 - progress * 0.86}`);
             stage.style.setProperty(
-              "--core-scale",
-              `${1 + Math.sin(progress * Math.PI) * 0.08}`
+              "--modules-opacity",
+              `${0.32 + Math.sin(progress * Math.PI) * 0.68}`
             );
-            stage.style.setProperty("--orbit-turn", `${progress * 140}deg`);
-            stage.style.setProperty("--satellite-orbit-one", `${-34 + progress * 290}deg`);
-            stage.style.setProperty("--satellite-orbit-two", `${142 - progress * 250}deg`);
-            stage.style.setProperty("--satellite-orbit-three", `${-118 + progress * 220}deg`);
-            stage.style.setProperty("--portal-turn", `${progress * 170}deg`);
-            stage.style.setProperty("--scan-position", `${41 + progress * 42}%`);
-            stage.style.setProperty("--star-drift", `${-progress * 28}px`);
-            stage.style.setProperty("--world-aura", `${0.12 + progress * 0.38}`);
-            stage.style.setProperty("--world-aura-scale", `${0.92 + progress * 0.18}`);
-            stage.style.setProperty("--portal-scale", `${0.68 + progress * 0.45}`);
-            stage.style.setProperty(
-              "--portal-opacity",
-              `${Math.min(1, Math.max(0, (progress - 0.42) * 2.2))}`
-            );
+            stage.style.setProperty("--scan-position", `${25 + progress * 54}%`);
+            stage.style.setProperty("--star-drift", `${-progress * 22}px`);
+            stage.style.setProperty("--world-aura", `${0.08 + progress * 0.3}`);
+            stage.style.setProperty("--portal-turn", `${progress * 120}deg`);
+            stage.style.setProperty("--portal-scale", `${0.68 + portalIn * 0.42}`);
+            stage.style.setProperty("--portal-opacity", `${smoothstep(0.62, 0.92, progress)}`);
           }
         }
 
@@ -240,35 +247,83 @@ const Gateway = () => {
           </section>
 
           <div className="gateway-world" aria-hidden="true">
-            <div className="gateway-world-depth" aria-hidden="true">
-              <div className="gateway-orbit gateway-orbit-far" />
-              <div className="gateway-orbit gateway-orbit-near" />
-              <div className="gateway-satellite gateway-satellite-one" />
-              <div className="gateway-satellite gateway-satellite-two" />
-              <div className="gateway-satellite gateway-satellite-three" />
-
-              <div className="gateway-world-core">
-                <div className="gateway-core-shell">
-                  <div className="gateway-core-continent gateway-continent-one" />
-                  <div className="gateway-core-continent gateway-continent-two" />
-                  <div className="gateway-core-continent gateway-continent-three" />
-                  <div className="gateway-core-scan" />
+            <div className="gateway-world-grid" />
+            <div className="gateway-world-depth">
+              <div className="gateway-build-axis" />
+              <div className="gateway-code-layer gateway-build-panel">
+                <div className="gateway-panel-topline">
+                  <span>01 / SOURCE</span>
+                  <span className="gateway-live-dot" />
                 </div>
-                <div className="gateway-core-base" />
-                <span className="gateway-core-beacon" />
+                <div className="gateway-code-window">
+                  <div><i>01</i><b>const</b> portfolio = {'{'}</div>
+                  <div><i>02</i>&nbsp; <b>signal</b>: <em>"curiosity"</em>,</div>
+                  <div><i>03</i>&nbsp; <b>systems</b>: [</div>
+                  <div><i>04</i>&nbsp;&nbsp; <em>"software"</em>,</div>
+                  <div><i>05</i>&nbsp;&nbsp; <em>"security"</em>,</div>
+                  <div><i>06</i>&nbsp; ],</div>
+                  <div><i>07</i>&nbsp; <b>build</b>: <strong>createWorld</strong>()</div>
+                  <div><i>08</i>{'}'}</div>
+                </div>
+                <div className="gateway-panel-footer"><span>TSX</span><span>BUILD / 001</span></div>
               </div>
 
-              <div className="gateway-node gateway-node-one">
-                <span className="gateway-node-dot" />
-                <span>ERP / SOFTWARE</span>
+              <div className="gateway-module-layer">
+                <div className="gateway-module gateway-module-interface">
+                  <span className="gateway-module-icon">UI</span>
+                  <span>INTERFACE</span>
+                  <small>REACT / MOTION</small>
+                </div>
+                <div className="gateway-module gateway-module-systems">
+                  <span className="gateway-module-icon">SYS</span>
+                  <span>SYSTEMS</span>
+                  <small>LINUX / DATA</small>
+                </div>
+                <div className="gateway-module gateway-module-security">
+                  <span className="gateway-module-icon">SEC</span>
+                  <span>SECURITY</span>
+                  <small>RESEARCH / TOOLS</small>
+                </div>
+                <div className="gateway-module-link gateway-module-link-one" />
+                <div className="gateway-module-link gateway-module-link-two" />
               </div>
-              <div className="gateway-node gateway-node-two">
-                <span className="gateway-node-dot" />
-                <span>LINUX / SYSTEMS</span>
+
+              <div className="gateway-app-layer gateway-build-panel">
+                <div className="gateway-app-topbar">
+                  <div className="gateway-window-controls"><i /><i /><i /></div>
+                  <span>ZANEX / PORTFOLIO</span>
+                  <span className="gateway-app-live">LIVE</span>
+                </div>
+                <div className="gateway-app-body">
+                  <div className="gateway-app-sidebar">
+                    <span className="gateway-app-monogram">Z</span>
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className="gateway-app-content">
+                    <div className="gateway-app-eyebrow">SYSTEMS · SOFTWARE · SECURITY</div>
+                    <div className="gateway-app-heading">Ideas into<br /><b>working systems.</b></div>
+                    <div className="gateway-app-lines"><i /><i /><i /></div>
+                    <div className="gateway-app-cards">
+                      <div><b>01</b><span>PROJECTS</span></div>
+                      <div><b>02</b><span>TOOLS</span></div>
+                      <div><b>03</b><span>RESEARCH</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="gateway-app-scan" />
               </div>
-              <div className="gateway-node gateway-node-three">
-                <span className="gateway-node-dot" />
-                <span>SECURITY / SIGNAL</span>
+
+              <div className="gateway-build-label gateway-build-label-source">
+                <span>INPUT</span><b>RAW CODE</b>
+              </div>
+              <div className="gateway-build-label gateway-build-label-process">
+                <span>PROCESS</span><b>CONNECTED SYSTEMS</b>
+              </div>
+              <div className="gateway-build-label gateway-build-label-output">
+                <span>OUTPUT</span><b>INTERACTIVE PORTFOLIO</b>
               </div>
 
               <div className="gateway-portal" id="gateway-portal">
