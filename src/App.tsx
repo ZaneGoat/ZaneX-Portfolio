@@ -1,12 +1,28 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ArrowUpLeft } from "lucide-react";
+import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
 import { PersonaProvider } from "./context/PersonaContext";
 import { MusicProvider } from "./context/MusicContext";
 import { OperatorClearanceProvider } from "./context/OperatorClearanceContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import Gateway from "./pages/Gateway";
 import Index from "./pages/Index";
 
 const NotFound = lazy(() => import("./pages/NotFound"));
+
+const PortfolioRoute = () => (
+  <>
+    <Link
+      to="/"
+      className="portfolio-gateway-return"
+      aria-label="Return to Zane's gateway"
+    >
+      <ArrowUpLeft aria-hidden="true" size={15} />
+      <span>Gateway</span>
+    </Link>
+    <Index />
+  </>
+);
 
 const App = () => (
   <ThemeProvider>
@@ -16,9 +32,10 @@ const App = () => (
           <BrowserRouter>
             <Suspense fallback={null}>
               <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/game" element={<Navigate to="/" replace />} />
-                <Route path="/arcane-maze" element={<Navigate to="/" replace />} />
+                <Route path="/" element={<Gateway />} />
+                <Route path="/portfolio" element={<PortfolioRoute />} />
+                <Route path="/game" element={<Navigate to="/portfolio" replace />} />
+                <Route path="/arcane-maze" element={<Navigate to="/portfolio" replace />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                 <Route path="*" element={<NotFound />} />
               </Routes>
