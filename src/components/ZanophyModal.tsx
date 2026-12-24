@@ -204,9 +204,9 @@ export const ZanophyModal: React.FC = () => {
                       ? "bg-amber-500/20 text-amber-300 border-amber-500/50 hover:bg-amber-500/30"
                       : "bg-emerald-500/20 text-emerald-300 border-emerald-500/50 hover:bg-emerald-500/30"
                   }`}
-                  title="Switch Mood (Random / They are Jazz)"
+                  title="Switch Zanophy mood"
                 >
-                  <span>{mood === "jazz" ? "JAZZ" : "RANDOM"}</span>
+                  <span>{MOODS[mood].name.toUpperCase()}</span>
                 </button>
 
                 <span className="text-[11px] text-emerald-400/80 font-mono hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-500/20 bg-emerald-500/5">
@@ -592,7 +592,7 @@ export const ZanophyModal: React.FC = () => {
 
                         {/* Duration */}
                         <span className="text-[11px] text-muted-foreground font-mono shrink-0 pl-1">
-                          {track.duration || "3:00"}
+                          {track.duration || "--:--"}
                         </span>
 
                         {/* Delete Track Action (Autoreload) */}

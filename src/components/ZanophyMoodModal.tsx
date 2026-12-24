@@ -191,6 +191,58 @@ export const ZanophyMoodModal: React.FC = () => {
                   </button>
                 </div>
               </div>
+
+              <div
+                onClick={() => handleChooseMood("tarab-indie")}
+                className={`rounded-xl p-4 border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                  mood === "tarab-indie"
+                    ? "bg-violet-500/10 border-violet-400 shadow-[0_0_25px_rgba(139,92,246,0.2)]"
+                    : "bg-[#0d0a14] border-violet-500/25 hover:border-violet-400/70 hover:bg-violet-500/5"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-violet-500/15 text-violet-300 border border-violet-500/30">
+                      {MOODS["tarab-indie"].badge}
+                    </span>
+                    {mood === "tarab-indie" && (
+                      <span className="text-[10px] font-bold text-violet-400 flex items-center gap-1">
+                        <Check className="w-3 h-3" /> ACTIVE
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="bg-black/60 border border-violet-500/20 rounded-lg py-3 px-2 mb-3 text-center overflow-hidden">
+                    <pre className="text-[5.5px] xs:text-[6px] sm:text-[6.5px] leading-[1.15] font-mono text-violet-400 inline-block text-left whitespace-pre">
+                      {MOODS["tarab-indie"].asciiArt}
+                    </pre>
+                  </div>
+
+                  <h3 className="text-base font-black text-foreground">
+                    Tarab-Indie
+                  </h3>
+                  <p className="text-[11px] font-bold text-violet-400 mt-0.5">
+                    Levantine Indie &amp; Modern Tarab
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+                    Arabic indie, modern tarab &amp; intimate acoustic sounds.
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-3 border-t border-violet-500/15">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleChooseMood("tarab-indie");
+                    }}
+                    className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>Play Tarab-Indie</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </motion.div>

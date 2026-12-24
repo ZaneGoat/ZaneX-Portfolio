@@ -428,7 +428,13 @@ export const TerminalOverlay = ({
             setMood("jazz");
             newLogs.push({
               type: "output",
-              content: `[JAZZ] Zanophy Mood switched to [THEY ARE JAZZ] — Noir Sax & Midnight Smoke (6 Tracks loaded).`
+              content: `[JAZZ] Zanophy Mood switched to [THEY ARE JAZZ] — Noir Sax & Midnight Smoke (${MOODS.jazz.badge.toLowerCase()}).`
+            });
+          } else if (arg === "tarab-indie" || arg === "tarab indie" || arg === "tarab") {
+            setMood("tarab-indie");
+            newLogs.push({
+              type: "output",
+              content: `[TARAB-INDIE] Zanophy Mood switched to [${MOODS["tarab-indie"].name.toUpperCase()}] — ${MOODS["tarab-indie"].sub} (${MOODS["tarab-indie"].badge.toLowerCase()}).`
             });
           } else if (arg === "gui" || arg === "open" || arg === "menu") {
             openMoodMenu();
@@ -492,9 +498,27 @@ export const TerminalOverlay = ({
                       </p>
                       <p className="text-[10px] text-muted-foreground mt-0.5">Noir Sax & Midnight Smoke (We Are Jazz)</p>
                     </button>
+
+                    <button
+                      onClick={() => {
+                        setMood("tarab-indie");
+                        handleCommand("mood tarab-indie");
+                      }}
+                      className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
+                        mood === "tarab-indie"
+                          ? "bg-violet-500/20 border-violet-400 text-violet-300 shadow-[0_0_10px_rgba(139,92,246,0.3)]"
+                          : "bg-white/5 border-violet-500/20 hover:border-violet-400/50 text-foreground"
+                      }`}
+                    >
+                      <p className="font-bold flex items-center justify-between text-xs">
+                        <span>[3] TARAB-INDIE</span>
+                        <span className="text-[10px] text-violet-400 font-normal">{MOODS["tarab-indie"].badge}</span>
+                      </p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{MOODS["tarab-indie"].sub}</p>
+                    </button>
                   </div>
                   <p className="text-[10px] text-primary/60 pt-1">
-                    Usage: <span className="text-primary font-bold">mood [random | jazz | gui]</span> to switch audio frequency.
+                    Usage: <span className="text-primary font-bold">mood [random | jazz | tarab-indie | gui]</span> to switch audio frequency.
                   </p>
                 </div>
               )
@@ -506,7 +530,13 @@ export const TerminalOverlay = ({
         case "queue":
         case "ytplaylist":
         case "youtube": {
-          const targetMood = (arg === "jazz" || arg === "they are jazz") ? "jazz" : (arg === "random" ? "random" : mood);
+          const targetMood = arg === "jazz" || arg === "they are jazz"
+            ? "jazz"
+            : arg === "tarab-indie" || arg === "tarab indie" || arg === "tarab"
+              ? "tarab-indie"
+              : arg === "random"
+                ? "random"
+                : mood;
           sound.playClick();
           newLogs.push({
             type: "output",
@@ -552,6 +582,14 @@ export const TerminalOverlay = ({
                       }`}
                     >
                       They are Jazz
+                    </button>
+                    <button
+                      onClick={() => handleCommand("playlist tarab-indie")}
+                      className={`text-[10px] px-2 py-0.5 rounded font-bold border transition-colors cursor-pointer ${
+                        targetMood === "tarab-indie" ? "bg-violet-500/20 border-violet-400 text-violet-300" : "border-white/10 text-muted-foreground hover:text-white"
+                      }`}
+                    >
+                      Tarab-Indie
                     </button>
                   </div>
                 </div>

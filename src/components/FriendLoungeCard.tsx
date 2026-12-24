@@ -20,6 +20,7 @@ import {
 import { friendLoungeData } from "@/data/portfolio";
 import { sound } from "@/lib/sound";
 import { useMusic } from "@/context/MusicContext";
+import { MOODS } from "@/data/playlist";
 import { usePersona } from "@/context/PersonaContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
@@ -338,7 +339,7 @@ export const FriendLoungeCard: React.FC = () => {
                         : "bg-emerald-500/10 border-emerald-500/25 text-emerald-300"
                     }`}
                   >
-                    {mood === "jazz" ? "MOOD: JAZZ" : "MOOD: MIX"}
+                    MOOD: {MOODS[mood].name.toUpperCase()}
                   </button>
                 </div>
               </div>

@@ -9,7 +9,7 @@ export interface Track {
   isCustom?: boolean;
 }
 
-export type ZanophyMood = "random" | "jazz";
+export type ZanophyMood = "random" | "jazz" | "tarab-indie";
 
 export interface MoodMeta {
   id: ZanophyMood;
@@ -496,6 +496,135 @@ export const JAZZ_PLAYLIST: Track[] = [
   }
 ];
 
+export const TARAB_INDIE_PLAYLIST: Track[] = [
+  {
+    id: "tarab-indie-1",
+    title: "habibi",
+    artist: "marilyne naaman",
+    videoId: "kfJfEHUtQ44",
+    thumbnail: "https://img.youtube.com/vi/kfJfEHUtQ44/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-2",
+    title: "ana min (acoustic)",
+    artist: "Marilyne Naaman",
+    videoId: "9003zvdBrdc",
+    thumbnail: "https://img.youtube.com/vi/9003zvdBrdc/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-3",
+    title: "Fel Khetam",
+    artist: "Cairokee",
+    videoId: "etyASnmVBw8",
+    thumbnail: "https://img.youtube.com/vi/etyASnmVBw8/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-4",
+    title: "Maison",
+    artist: "Emilio Piano",
+    videoId: "WeRAxZfZahI",
+    thumbnail: "https://img.youtube.com/vi/WeRAxZfZahI/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-5",
+    title: "Aya Moghraman أيا مغرما",
+    artist: "Soudeni",
+    videoId: "KLmk7W1V_gU",
+    thumbnail: "https://img.youtube.com/vi/KLmk7W1V_gU/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-6",
+    title: "Tani (Ya Tair)",
+    artist: "Tariq Alfaqeh",
+    videoId: "fz7J0eQHxbE",
+    thumbnail: "https://img.youtube.com/vi/fz7J0eQHxbE/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-7",
+    title: "مش ضروري",
+    artist: "Faraj Suleiman",
+    videoId: "1l32rVhatYA",
+    thumbnail: "https://img.youtube.com/vi/1l32rVhatYA/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-8",
+    title: "Ana Leeh",
+    artist: "Nouran Abutaleb",
+    videoId: "yrLkvQxW2DY",
+    thumbnail: "https://img.youtube.com/vi/yrLkvQxW2DY/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-9",
+    title: "Love Nwantiti (feat. Mahmoud Darwish)",
+    artist: "Manos",
+    videoId: "KhmQ9HzLJRE",
+    thumbnail: "https://img.youtube.com/vi/KhmQ9HzLJRE/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-10",
+    title: "Laken Hali",
+    artist: "Lynn Adib",
+    videoId: "eUdNo9gCZ30",
+    thumbnail: "https://img.youtube.com/vi/eUdNo9gCZ30/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-11",
+    title: "Fi hagat (I love you)",
+    artist: "Johanna morkos",
+    videoId: "DhfeOEwiiZY",
+    thumbnail: "https://img.youtube.com/vi/DhfeOEwiiZY/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-12",
+    title: "Btmanna Ansak",
+    artist: "Sherine",
+    videoId: "xYsUSIuRhr0",
+    thumbnail: "https://img.youtube.com/vi/xYsUSIuRhr0/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-13",
+    title: "Holm",
+    artist: "Emel",
+    videoId: "s8vn89WDIco",
+    thumbnail: "https://img.youtube.com/vi/s8vn89WDIco/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-14",
+    title: "لما بدا يتثنى",
+    artist: "mr.arabeeat",
+    videoId: "QZnLg5Lt6yY",
+    thumbnail: "https://img.youtube.com/vi/QZnLg5Lt6yY/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  },
+  {
+    id: "tarab-indie-15",
+    title: "اتنسينا",
+    artist: "Youssif Elashry",
+    videoId: "Ks7TjGPygos",
+    thumbnail: "https://img.youtube.com/vi/Ks7TjGPygos/hqdefault.jpg",
+    genre: "Tarab-Indie"
+  }
+];
+
+export const MOOD_PLAYLISTS: Record<ZanophyMood, Track[]> = {
+  random: RANDOM_PLAYLIST,
+  jazz: JAZZ_PLAYLIST,
+  "tarab-indie": TARAB_INDIE_PLAYLIST
+};
+
 export const ZANOPHY_PLAYLIST: Track[] = RANDOM_PLAYLIST;
 
 export const MOODS: Record<ZanophyMood, MoodMeta> = {
@@ -531,6 +660,23 @@ export const MOODS: Record<ZanophyMood, MoodMeta> = {
       "██   ██║██╔══██║ ███╔╝   ███╔╝  ",
       "╚█████╔╝██║  ██║███████╗███████╗",
       " ╚════╝ ╚═╝  ╚═╝╚══════╝╚══════╝"
+    ].join("\n")
+  },
+  "tarab-indie": {
+    id: "tarab-indie",
+    name: "Tarab-Indie",
+    tagline: "LEVANTINE INDIE & MODERN TARAB",
+    sub: "Arabic indie, modern tarab & intimate acoustic sounds",
+    badge: `${TARAB_INDIE_PLAYLIST.length} TRACKS`,
+    icon: "TI",
+    color: "violet",
+    asciiArt: [
+      "╔╦╗╔═╗╦═╗╔═╗╔╗╔",
+      " ║ ╠═╣╠╦╝╠═╣║║║",
+      " ╩ ╩ ╩╩╚═╩ ╩╝╚╝",
+      "╦╔╗╔╔╦╗╦",
+      "║║║║ ║ ║",
+      "╩╝╚╝ ╩ ╩═╝"
     ].join("\n")
   }
 };
