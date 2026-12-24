@@ -216,7 +216,6 @@ const Gateway = () => {
           </div>
         ))}
         <div ref={flashRef} className="film-flash" />
-        <button type="button" className="film-skip" onClick={enter}>Skip to portfolio</button>
         <div ref={barRef} className="film-bar" />
       </div>
     </main>
