@@ -1,8 +1,8 @@
 import React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Play, Check } from "lucide-react";
+import { X, Play, Check, ExternalLink } from "lucide-react";
 import { useMusic } from "@/context/MusicContext";
-import { MOODS, ZanophyMood } from "@/data/playlist";
+import { MOODS, ZanophyMood, YOUTUBE_MUSIC_PLAYLISTS } from "@/data/playlist";
 import { sound } from "@/lib/sound";
 
 const ZANOPHY_ASCII_LOGO = [
@@ -15,7 +15,7 @@ const ZANOPHY_ASCII_LOGO = [
 ].join("\n");
 
 export const ZanophyMoodModal: React.FC = () => {
-  const { mood, setMood, isMoodMenuOpen, setIsMoodMenuOpen, setIsFullPlayerOpen, play } = useMusic();
+  const { mood, setMood, isMoodMenuOpen, setIsMoodMenuOpen, setIsFullPlayerOpen, play, pause } = useMusic();
 
   if (!isMoodMenuOpen) return null;
 
@@ -24,6 +24,13 @@ export const ZanophyMoodModal: React.FC = () => {
     play();
     setIsMoodMenuOpen(false);
     setIsFullPlayerOpen(true);
+  };
+
+  const openYouTubeMusicPlaylist = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.stopPropagation();
+    sound.playClick();
+    pause();
+    setIsMoodMenuOpen(false);
   };
 
   return (
@@ -72,7 +79,7 @@ export const ZanophyMoodModal: React.FC = () => {
                 {ZANOPHY_ASCII_LOGO}
               </pre>
               <p className="text-[10px] sm:text-xs text-muted-foreground mt-2 tracking-widest uppercase">
-                CHOOSE YOUR AUDIO MOOD TO LAUNCH PLAYER
+                CHOOSE A MOOD OR OPEN A LIVE YOUTUBE MUSIC PLAYLIST
               </p>
             </div>
 
@@ -148,7 +155,7 @@ export const ZanophyMoodModal: React.FC = () => {
                   {/* Card Header */}
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      {MOODS.jazz.badge}
+                      IN-APP · {MOODS.jazz.badge}
                     </span>
                     {mood === "jazz" && (
                       <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
@@ -178,17 +185,29 @@ export const ZanophyMoodModal: React.FC = () => {
 
                 {/* Direct Action */}
                 <div className="mt-5 pt-3 border-t border-amber-500/15">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleChooseMood("jazz");
-                    }}
-                    className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Play Jazz</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleChooseMood("jazz");
+                      }}
+                      className="py-2 px-2 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Play Jazz</span>
+                    </button>
+                    <a
+                      href={YOUTUBE_MUSIC_PLAYLISTS.jazz}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={openYouTubeMusicPlaylist}
+                      className="py-2 px-2 rounded-lg text-[10px] font-bold border border-amber-400/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
+                      <span>Live Playlist</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
 
@@ -212,10 +231,11 @@ export const ZanophyMoodModal: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="bg-black/60 border border-violet-500/20 rounded-lg py-3 px-2 mb-3 text-center overflow-hidden">
-                    <pre className="text-[5.5px] xs:text-[6px] sm:text-[6.5px] leading-[1.15] font-mono text-violet-400 inline-block text-left whitespace-pre">
-                      {MOODS["tarab-indie"].asciiArt}
-                    </pre>
+                  <div className="bg-black/60 border border-violet-500/20 rounded-lg py-5 px-2 mb-3 text-center">
+                    <span className="font-mono font-black text-3xl tracking-tight text-violet-200">T//I</span>
+                    <p className="mt-1 text-[9px] font-bold tracking-[0.2em] text-violet-300/70">
+                      TARAB · INDIE
+                    </p>
                   </div>
 
                   <h3 className="text-base font-black text-foreground">
@@ -230,17 +250,29 @@ export const ZanophyMoodModal: React.FC = () => {
                 </div>
 
                 <div className="mt-5 pt-3 border-t border-violet-500/15">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleChooseMood("tarab-indie");
-                    }}
-                    className="w-full py-2 px-3 rounded-lg text-xs font-bold bg-violet-500 hover:bg-violet-400 text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Play Tarab-Indie</span>
-                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        handleChooseMood("tarab-indie");
+                      }}
+                      className="py-2 px-2 rounded-lg text-[11px] font-bold bg-violet-500 hover:bg-violet-400 text-white flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Play Tarab-Indie</span>
+                    </button>
+                    <a
+                      href={YOUTUBE_MUSIC_PLAYLISTS.tarabIndie}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={openYouTubeMusicPlaylist}
+                      className="py-2 px-2 rounded-lg text-[10px] font-bold border border-violet-400/35 bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 flex items-center justify-center gap-1 transition-all cursor-pointer"
+                    >
+                      <span>Live Playlist</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

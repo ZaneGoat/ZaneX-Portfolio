@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Terminal as TerminalIcon, X, Maximize2, Minimize2, CornerDownLeft, ExternalLink } from "lucide-react";
 import { systemSpecsByPersona, projectsData, skillsData, terminalCommandsHelp } from "@/data/portfolio";
-import { MOODS, ZanophyMood } from "@/data/playlist";
+import { MOODS, ZanophyMood, YOUTUBE_MUSIC_PLAYLISTS } from "@/data/playlist";
 import { usePersona } from "@/context/PersonaContext";
 import { useMusic } from "@/context/MusicContext";
 import { useOperatorClearance } from "@/context/OperatorClearanceContext";
@@ -424,6 +424,36 @@ export const TerminalOverlay = ({
               type: "output",
               content: `[RANDOM] Zanophy Mood switched to [RANDOM] — 3 AM Midnight Radio (38 Tracks loaded).`
             });
+          } else if (arg === "jazz-live" || arg === "jazz-youtube") {
+            pause();
+            newLogs.push({
+              type: "output",
+              content: (
+                <a
+                  href={YOUTUBE_MUSIC_PLAYLISTS.jazz}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-amber-400/35 bg-amber-400/10 px-3 py-2 text-amber-200 hover:bg-amber-400/20"
+                >
+                  OPEN LIVE JAZZ PLAYLIST ON YOUTUBE MUSIC <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )
+            });
+          } else if (arg === "tarab-live" || arg === "tarab-indie-live" || arg === "tarab-youtube") {
+            pause();
+            newLogs.push({
+              type: "output",
+              content: (
+                <a
+                  href={YOUTUBE_MUSIC_PLAYLISTS.tarabIndie}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-violet-400/35 bg-violet-400/10 px-3 py-2 text-violet-200 hover:bg-violet-400/20"
+                >
+                  OPEN TARAB-INDIE ON YOUTUBE MUSIC <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )
+            });
           } else if (arg === "jazz" || arg === "they are jazz" || arg === "theyarejazz") {
             setMood("jazz");
             newLogs.push({
@@ -518,8 +548,28 @@ export const TerminalOverlay = ({
                     </button>
                   </div>
                   <p className="text-[10px] text-primary/60 pt-1">
-                    Usage: <span className="text-primary font-bold">mood [random | jazz | tarab-indie | gui]</span> to switch audio frequency.
+                    Usage: <span className="text-primary font-bold">mood [random | jazz | tarab-indie | jazz-live | tarab-live | gui]</span>.
                   </p>
+                  <div className="flex flex-wrap gap-3">
+                    <a
+                      href={YOUTUBE_MUSIC_PLAYLISTS.jazz}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => pause()}
+                      className="inline-flex items-center gap-1 text-[10px] text-amber-200/80 hover:text-amber-100"
+                    >
+                      Open live Jazz playlist <ExternalLink className="w-3 h-3" />
+                    </a>
+                    <a
+                      href={YOUTUBE_MUSIC_PLAYLISTS.tarabIndie}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => pause()}
+                      className="inline-flex items-center gap-1 text-[10px] text-violet-200/80 hover:text-violet-100"
+                    >
+                      Open live Tarab-Indie playlist <ExternalLink className="w-3 h-3" />
+                    </a>
+                  </div>
                 </div>
               )
             });

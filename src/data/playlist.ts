@@ -11,6 +11,11 @@ export interface Track {
 
 export type ZanophyMood = "random" | "jazz" | "tarab-indie";
 
+export const YOUTUBE_MUSIC_PLAYLISTS = {
+  jazz: "https://music.youtube.com/playlist?list=PLFGm1EVw4ry4",
+  tarabIndie: "https://music.youtube.com/playlist?list=PLbH-NG_wsF9s",
+} as const;
+
 export interface MoodMeta {
   id: ZanophyMood;
   name: string;
