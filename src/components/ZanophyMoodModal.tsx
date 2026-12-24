@@ -148,7 +148,7 @@ export const ZanophyMoodModal: React.FC = () => {
                   {/* Card Header */}
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-                      6 TRACKS
+                      {MOODS.jazz.badge}
                     </span>
                     {mood === "jazz" && (
                       <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">

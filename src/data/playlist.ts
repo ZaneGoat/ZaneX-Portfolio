@@ -421,6 +421,78 @@ export const JAZZ_PLAYLIST: Track[] = [
     duration: "3:50",
     thumbnail: "https://img.youtube.com/vi/ivFMbzHN_wI/hqdefault.jpg",
     genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-7",
+    title: "Good Mourning",
+    artist: "We Are Jazz",
+    videoId: "0q41-j-fc00",
+    thumbnail: "https://img.youtube.com/vi/0q41-j-fc00/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-8",
+    title: "Fine, Actually",
+    artist: "We Are Jazz",
+    videoId: "ZlGyi2D_fOA",
+    thumbnail: "https://img.youtube.com/vi/ZlGyi2D_fOA/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-9",
+    title: "Minor Issues",
+    artist: "We Are Jazz",
+    videoId: "JaB3XhMJ_F0",
+    thumbnail: "https://img.youtube.com/vi/JaB3XhMJ_F0/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-10",
+    title: "Love Interest",
+    artist: "We Are Jazz",
+    videoId: "EBp2Duoj6vU",
+    thumbnail: "https://img.youtube.com/vi/EBp2Duoj6vU/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-11",
+    title: "Rest Assured",
+    artist: "We Are Jazz",
+    videoId: "mdCFwEa5ozA",
+    thumbnail: "https://img.youtube.com/vi/mdCFwEa5ozA/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-12",
+    title: "Nothing Personal",
+    artist: "We Are Jazz",
+    videoId: "_8-b1t4UWBE",
+    thumbnail: "https://img.youtube.com/vi/_8-b1t4UWBE/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-13",
+    title: "Dead Serious",
+    artist: "We Are Jazz",
+    videoId: "M0l9qgVd6o4",
+    thumbnail: "https://img.youtube.com/vi/M0l9qgVd6o4/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-14",
+    title: "Working Title",
+    artist: "We Are Jazz",
+    videoId: "mGEvRgvojBA",
+    thumbnail: "https://img.youtube.com/vi/mGEvRgvojBA/hqdefault.jpg",
+    genre: "Late Night Jazz"
+  },
+  {
+    id: "jazz-15",
+    title: "No Signals",
+    artist: "We Are Jazz",
+    videoId: "IMBK3mC5x-o",
+    thumbnail: "https://img.youtube.com/vi/IMBK3mC5x-o/hqdefault.jpg",
+    genre: "Late Night Jazz"
   }
 ];
 
@@ -449,7 +521,7 @@ export const MOODS: Record<ZanophyMood, MoodMeta> = {
     name: "They are Jazz",
     tagline: "NOIR SAX & MIDNIGHT SMOKE",
     sub: "Velvet brass, moody piano & smooth smoky lounge jazz",
-    badge: "6 TRACKS",
+    badge: `${JAZZ_PLAYLIST.length} TRACKS`,
     icon: "JZ",
     color: "amber",
     asciiArt: [
