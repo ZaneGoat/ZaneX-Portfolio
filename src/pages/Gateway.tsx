@@ -11,7 +11,7 @@ const shots = [
   { title: "Code becomes a world.", text: "Software, Linux systems and security tools.", from: 0.34, to: 0.64 },
   { title: "Zane Universe", text: "Keep going to step inside.", from: 0.68, to: 0.92 },
 ];
-const words = ["const", "sudo", "</>", "git push", "nmap", "{ }", "=>", "chmod", "React", "0x5A"];
+const words = ["const", "sudo", "</>", "git push", "nmap", "{ }", "=>", "chmod", "React", "0x5A", "Zane", "Aziz", "Billy"];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (a: number, b: number, v: number) => {
