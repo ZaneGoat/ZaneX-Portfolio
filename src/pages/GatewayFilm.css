@@ -1,9 +1,0 @@
-.film { height: 600vh; height: 600svh; background: hsl(var(--background)); }
-.film-stage { position: fixed; inset: 0; overflow: hidden; color: hsl(var(--foreground)); font-family: "IBM Plex Mono", monospace; }
-.film-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film-shot { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 12%; text-align: center; opacity: 0; text-shadow: 0 2px 18px hsl(var(--background)), 0 0 6px hsl(var(--background)); pointer-events: none; }
-.film-shot h1, .film-shot h2 { margin: 0; font-family: "Space Mono", monospace; font-size: clamp(2.3rem, 8vw, 6rem); line-height: 1.02; letter-spacing: -0.07em; }
-.film-shot p { margin: 0.8rem 0 0; font-size: clamp(0.85rem, 2vw, 1.1rem); }
-.film-flash { position: absolute; inset: 0; background: hsl(var(--background)); opacity: 0; pointer-events: none; }
-.film-skip { position: absolute; top: 1rem; right: 1rem; padding: 0.6rem 0.9rem; border: 1px solid hsl(var(--primary) / 0.5); background: hsl(var(--background) / 0.7); color: hsl(var(--primary)); font: inherit; font-size: 0.72rem; cursor: pointer; }
-.film-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: hsl(var(--primary)); transform: scaleX(0); transform-origin: left; }
