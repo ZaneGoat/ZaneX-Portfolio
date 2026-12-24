@@ -7,6 +7,7 @@ import { OperatorClearanceProvider } from "./context/OperatorClearanceContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import Gateway from "./pages/Gateway";
 import Index from "./pages/Index";
+import AsciiArtStudio from "./pages/AsciiArtStudio";
 
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -34,6 +35,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Gateway />} />
                 <Route path="/portfolio" element={<PortfolioRoute />} />
+                <Route path="/ascii-art" element={<AsciiArtStudio />} />
                 <Route path="/game" element={<Navigate to="/portfolio" replace />} />
                 <Route path="/arcane-maze" element={<Navigate to="/portfolio" replace />} />
                 {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

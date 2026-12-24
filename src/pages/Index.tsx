@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { usePersona } from "@/context/PersonaContext";
 import { useOperatorClearance } from "@/context/OperatorClearanceContext";
 import { useUniverseTheme } from "@/context/ThemeContext";
@@ -34,11 +35,16 @@ import { ZanophyMiniBar } from "@/components/ZanophyMiniBar";
 type Overlay = "terminal" | "breach" | "celestial" | "matrix" | "csi" | "ctf" | "megacenter" | "infiltration";
 
 const Index = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { persona } = usePersona();
   const { clearance } = useOperatorClearance();
   const { isExistence } = useUniverseTheme();
   const [open, setOpen] = useState<Overlay | null>(null);
-  const [introOpen, setIntroOpen] = useState<boolean>(true);
+  const [introOpen, setIntroOpen] = useState<boolean>(() => {
+    const state = location.state as { skipIntro?: boolean } | null;
+    return !state?.skipIntro;
+  });
   const handleIntroComplete = useCallback(() => setIntroOpen(false), []);
   const replayIntro = useCallback(() => setIntroOpen(true), []);
 
@@ -125,6 +131,7 @@ const Index = () => {
         onOpenCsi={openCsi}
         onOpenCtf={openCtf}
         onOpenMegaCenter={openMegaCenter}
+        onOpenAsciiArt={() => navigate("/ascii-art")}
       />
 
       <main className={isExistence ? "relative z-10 pt-20 sm:pt-28" : "relative z-10 pt-20 sm:pt-24"}>

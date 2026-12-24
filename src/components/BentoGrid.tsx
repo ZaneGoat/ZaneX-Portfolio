@@ -1,7 +1,8 @@
 import { memo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom";
 import {
-  Terminal, Cpu, ExternalLink, Zap, Clock, MapPin, Monitor, Play, Github, Keyboard,
+  Terminal, Cpu, ExternalLink, Zap, Clock, MapPin, Monitor, Play, Github, Keyboard, Code2, ArrowUpRight,
   Radio, ShieldAlert, Lock, Key, ChevronDown, ChevronUp, FolderGit2, Music, Pause,
   SkipForward, Coffee, Sparkles, Mail
 } from "lucide-react";
@@ -319,6 +320,42 @@ export const BentoGrid = ({
           </div>
         </motion.div>
 
+        <motion.div
+          {...fadeUp(0.12)}
+          className="hud-card p-5 sm:p-6 text-left font-mono flex flex-col justify-between min-w-0"
+        >
+          <div>
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-3.5">
+              <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-cyan-300">
+                <Code2 className="w-4 h-4" /> ASCII Art Studio
+              </span>
+              <span className="text-[10px] text-cyan-200 font-bold bg-cyan-400/10 border border-cyan-300/25 px-2 py-0.5 rounded">
+                TOOL
+              </span>
+            </div>
+            <h3 className="text-lg sm:text-xl font-black text-foreground uppercase mb-1">
+              Text &amp; Image to ASCII
+            </h3>
+            <p className="text-muted-foreground text-xs leading-relaxed">
+              Build styled banners, convert images, and export art for your projects.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5 text-[9px] font-bold tracking-wide text-cyan-200/80">
+              <span className="rounded border border-cyan-300/20 bg-cyan-400/[0.06] px-1.5 py-1">BANNERS</span>
+              <span className="rounded border border-cyan-300/20 bg-cyan-400/[0.06] px-1.5 py-1">IMAGE ASCII</span>
+              <span className="rounded border border-cyan-300/20 bg-cyan-400/[0.06] px-1.5 py-1">PNG / GIF</span>
+            </div>
+          </div>
+
+          <Link
+            to="/ascii-art"
+            onClick={() => sound.playBoot()}
+            className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-cyan-300/35 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 transition-all hover:bg-cyan-400/20 active:scale-[0.98]"
+          >
+            OPEN STUDIO
+            <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+          </Link>
+        </motion.div>
+
         {/* 3 — Vibe Jukebox Deck (Friend) vs Terminal Peek (Operator) */}
         {persona === "friend" ? (
           <motion.div
@@ -436,7 +473,7 @@ export const BentoGrid = ({
         )}
 
         {/* 4 — Breach Protocol, Celestial Zen & Upcoming Game */}
-        <motion.div {...fadeUp(0.2)} className="hud-card p-5 sm:p-6 flex flex-col justify-between">
+        <motion.div {...fadeUp(0.2)} className="hidden">
           <div>
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="flex items-center gap-1.5 text-secondary font-mono text-xs font-bold uppercase tracking-wider">

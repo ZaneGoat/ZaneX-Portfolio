@@ -14,6 +14,7 @@ interface CyberdeckFABProps {
   onOpenCsi?: () => void;
   onOpenCtf?: () => void;
   onOpenMegaCenter?: () => void;
+  onOpenAsciiArt: () => void;
 }
 
 export const CyberdeckFAB = ({
@@ -23,7 +24,8 @@ export const CyberdeckFAB = ({
   onOpenMatrixTakeover,
   onOpenCsi,
   onOpenCtf,
-  onOpenMegaCenter
+  onOpenMegaCenter,
+  onOpenAsciiArt
 }: CyberdeckFABProps) => {
   const { persona, cyclePersona } = usePersona();
   const { isExistence, setTheme, triggerLogoThemeShift } = useUniverseTheme();
@@ -206,6 +208,22 @@ export const CyberdeckFAB = ({
                   <span className="text-[10px] text-primary/60 font-mono">EC</span>
                 </button>
               )}
+
+              <button
+                onClick={() => {
+                  sound.playBoot();
+                  sound.haptic(35);
+                  setIsOpen(false);
+                  onOpenAsciiArt();
+                }}
+                className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-cyan-400/10 border border-cyan-300/30 hover:bg-cyan-400/20 text-cyan-200 active:scale-95 transition-all text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Code2 className="w-4 h-4 text-cyan-300" />
+                  <span className="font-bold">ASCII Art Studio</span>
+                </div>
+                <span className="text-[10px] text-cyan-200/70 font-mono">TOOL</span>
+              </button>
 
               {/* Matrix Construct Takeover */}
               <button
