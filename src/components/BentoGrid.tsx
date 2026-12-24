@@ -10,6 +10,7 @@ import { systemSpecsByPersona } from "@/data/portfolio";
 import { usePersona } from "@/context/PersonaContext";
 import { useOperatorClearance } from "@/context/OperatorClearanceContext";
 import { useMusic } from "@/context/MusicContext";
+import { MOODS } from "@/data/playlist";
 import { PersonaSwitcher } from "@/components/PersonaSwitcher";
 import { DeviceQuestion } from "@/components/DeviceQuestion";
 import { FriendLoungeCard } from "@/components/FriendLoungeCard";
@@ -341,7 +342,7 @@ export const BentoGrid = ({
                   {currentTrack.artist}
                 </p>
                 <p className="text-[10px] text-emerald-400/80 pt-1">
-                  Mood: {mood === "jazz" ? "They are Jazz" : "3 AM Vibes"}
+                  Mood: {MOODS[mood].name}
                 </p>
               </div>
               <p className="mt-2 text-[11px] text-muted-foreground">

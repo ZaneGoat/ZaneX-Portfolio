@@ -2,6 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, Maximize2, Disc3, ChevronUp } from "lucide-react";
 import { useMusic } from "@/context/MusicContext";
+import { MOODS } from "@/data/playlist";
 import { sound } from "@/lib/sound";
 
 export const ZanophyMiniBar: React.FC = () => {
@@ -120,7 +121,7 @@ export const ZanophyMiniBar: React.FC = () => {
                 mood === "jazz" ? "text-amber-400/90" : "text-emerald-400/90"
               }`}
             >
-              ZANOPHY // {mood === "jazz" ? "THEY ARE JAZZ" : "RANDOM"}
+              ZANOPHY // {MOODS[mood].name.toUpperCase()}
             </span>
           </div>
           <p className="text-xs sm:text-sm font-black text-foreground truncate leading-tight hover:text-emerald-300 transition-colors max-w-[110px] xs:max-w-[150px] sm:max-w-[200px]">

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
-import { Track, ZanophyMood, RANDOM_PLAYLIST, JAZZ_PLAYLIST, extractYouTubeVideoId } from "@/data/playlist";
+import { Track, ZanophyMood, MOOD_PLAYLISTS, extractYouTubeVideoId } from "@/data/playlist";
 import { sound } from "@/lib/sound";
 
 interface YouTubePlayerInstance {
@@ -94,7 +94,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [mood, setMoodState] = useState<ZanophyMood>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_MOOD_KEY);
-      if (saved === "jazz" || saved === "random") return saved;
+      if (saved === "jazz" || saved === "random" || saved === "tarab-indie") return saved;
     } catch { /* ignore */ }
     return "random";
   });
@@ -103,7 +103,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Helper to compute active playlist with additions and exclusions applied
   const buildPlaylistForMood = useCallback((activeMood: ZanophyMood): Track[] => {
-    const baseList = activeMood === "jazz" ? JAZZ_PLAYLIST : RANDOM_PLAYLIST;
+    const baseList = MOOD_PLAYLISTS[activeMood];
     let deletedIds: string[] = [];
     let customTracks: Track[] = [];
 
@@ -643,7 +643,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       localStorage.removeItem(STORAGE_PLAYLIST_KEY);
     } catch { /* ignore */ }
 
-    const restored = mood === "jazz" ? JAZZ_PLAYLIST : RANDOM_PLAYLIST;
+    const restored = MOOD_PLAYLISTS[mood];
     setPlaylist(restored);
     setCurrentTrackIndex(0);
     broadcastPlaylistUpdate();
