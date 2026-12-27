@@ -17,7 +17,7 @@ export const MatrixRain = () => {
 
     let animationFrameId: number;
     let lastTime = 0;
-    const fps = 20;
+    const fps = window.matchMedia("(pointer: coarse)").matches ? 12 : 20;
     const frameInterval = 1000 / fps;
 
     const matrix = "01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモZANEX$◈";
@@ -83,6 +83,8 @@ export const MatrixRain = () => {
     };
 
     const resize = () => {
+      // Phone address bars change the height while scrolling; don't restart the rain for that.
+      if (canvas.width === window.innerWidth && Math.abs(canvas.height - window.innerHeight) < 150) return;
       canvas.width = Math.max(1, window.innerWidth);
       canvas.height = Math.max(1, window.innerHeight);
       initDrops();

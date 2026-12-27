@@ -9,7 +9,7 @@ const VIDEO_SRC = "";
 const shots = [
   { title: "Aziz Maaizate", text: "Breaking things. Fixing them.", from: 0, to: 0.3 },
   { title: "Code becomes a world.", text: "Software, Linux systems and security tools.", from: 0.34, to: 0.64 },
-  { title: "Zane Universe", text: "Keep going to step inside.", from: 0.68, to: 0.92 },
+  { title: "Zane Universe", text: "Swipe up or tap to step inside.", from: 0.68, to: 0.92 },
 ];
 const words = ["const", "sudo", "</>", "git push", "nmap", "{ }", "=>", "chmod", "React", "0x5A", "Zane", "Aziz", "Billy", "<3", "0_0", ">\\_<"];
 
@@ -60,7 +60,9 @@ const Gateway = () => {
       ? getComputedStyle(canvas).getPropertyValue("--primary").trim() || "160 90% 55%"
       : "160 90% 55%";
     const mint = `hsl(${primary})`;
-    const total = window.innerWidth < 600 ? 240 : 480;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const total = window.innerWidth < 600 ? 200 : touch ? 300 : 480;
+    let drag = 0, velocity = 0, lastX: number | null = null, startX = 0, startY = 0, beat = 0, last = 0;
     const particles: Particle[] = canvas && ctx
       ? Array.from({ length: total }, (_, i) => {
           const latitude = Math.acos(1 - (2 * (i + 0.5)) / total);
@@ -81,7 +83,7 @@ const Gateway = () => {
 
     const resize = () => {
       if (!canvas || !ctx) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * dpr;
@@ -95,7 +97,7 @@ const Gateway = () => {
       const form = ramp(0.2, 0.48, p); // code gathers into a planet
       const dive = ramp(0.62, 1, p); // camera flies through it
       const size = Math.min(w, h) * 0.34;
-      const spin = p * 7;
+      const spin = p * 7 + drag;
       ctx.textAlign = "center";
 
       for (let i = 0; i < particles.length; i++) {
@@ -125,7 +127,7 @@ const Gateway = () => {
           ctx.lineTo(mix(x, w / 2, dive * 0.3), mix(y, h / 2, dive * 0.3));
           ctx.stroke();
         } else if (particle.isText && form < 0.9) {
-          ctx.font = `${mix(7 / z, 9, form)}px "IBM Plex Mono", monospace`;
+          ctx.font = `${Math.round(Math.min(32, mix(7 / z, 9, form)) / 2) * 2}px "IBM Plex Mono", monospace`;
           ctx.fillText(particle.word, x, y);
         } else {
           const r = mix(1.6 * (1 - z) + 0.4, 1.3 + depth * 0.7, form);
@@ -145,11 +147,16 @@ const Gateway = () => {
       ctx.globalAlpha = 1;
     };
 
-    const tick = () => {
+    const tick = (now: number) => {
       frame = 0;
+      const step = last ? Math.min(3, (now - last) / 16.7) : 1;
+      last = now;
+      drag += velocity * step;
+      velocity *= Math.pow(0.93, step);
+      if (Math.abs(velocity) < 0.001) velocity = 0;
       const travel = document.documentElement.scrollHeight - window.innerHeight;
       const target = travel > 0 ? clamp(window.scrollY / travel) : 0;
-      p += (target - p) * (reduced ? 1 : 0.09); // easing makes scrubbing feel like film
+      p += (target - p) * (reduced ? 1 : 1 - Math.pow(touch ? 0.84 : 0.91, step)); // easing makes scrubbing feel like film
       if (Math.abs(target - p) < 0.0005) p = target;
 
       const video = videoRef.current;
@@ -171,12 +178,19 @@ const Gateway = () => {
       if (flashRef.current) flashRef.current.style.opacity = `${ramp(0.92, 0.995, p)}`;
       if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
 
+      const nextBeat = p < 0.32 ? 0 : p < 0.66 ? 1 : 2;
+      if (nextBeat !== beat) {
+        beat = nextBeat;
+        if (touch && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12);
+      }
+
       if (p >= 0.995 && !done) {
         done = true;
         enter();
         return;
       }
-      if (Math.abs(target - p) >= 0.0005) frame = requestAnimationFrame(tick);
+      if (Math.abs(target - p) >= 0.0005 || velocity) frame = requestAnimationFrame(tick);
+      else last = 0;
     };
 
     const scheduleTick = () => {
@@ -188,12 +202,41 @@ const Gateway = () => {
     };
     const handleScroll = () => scheduleTick();
 
+    // Drag sideways to spin the planet; tap to fly to the next chapter.
+    const down = (e: PointerEvent) => {
+      lastX = startX = e.clientX;
+      startY = e.clientY;
+      velocity = 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (lastX === null || reduced) return;
+      velocity = (e.clientX - lastX) * 0.006;
+      lastX = e.clientX;
+      scheduleTick();
+    };
+    const up = (e: PointerEvent) => {
+      lastX = null;
+      if (e.type !== "pointerup" || Math.hypot(e.clientX - startX, e.clientY - startY) > 8) return;
+      const travel = document.documentElement.scrollHeight - window.innerHeight;
+      const now = window.scrollY / travel;
+      const stop = [0.49, 0.8, 1].find((s) => s > now + 0.02) ?? 1;
+      window.scrollTo({ top: stop * travel, behavior: reduced ? "auto" : "smooth" });
+    };
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+
     resize();
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
     scheduleTick();
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
     };
@@ -215,6 +258,7 @@ const Gateway = () => {
             <p>{shot.text}</p>
           </div>
         ))}
+        <p className="film-hint">Swipe up or tap. Drag sideways to spin.</p>
         <div ref={flashRef} className="film-flash" />
         <div ref={barRef} className="film-bar" />
       </div>
