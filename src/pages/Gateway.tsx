@@ -7,8 +7,8 @@ import "./GatewayFilm.css";
 const VIDEO_SRC = "";
 
 const shots = [
-  { title: "Aziz Maaizate", text: "Breaking things. Fixing them.", from: 0, to: 0.3 },
-  { title: "Code becomes a world.", text: "Software, Linux systems and security tools.", from: 0.34, to: 0.64 },
+  { title: "Greetings  !!!", text: "Have Fun Exploring <3.", from: 0, to: 0.3 },
+  { title: "Code becomes a world . as Much as the opposite", text: "Grass, Fire , Water, ROCK", from: 0.34, to: 0.64 },
   { title: "Zane Universe", text: "Swipe up or tap to step inside.", from: 0.68, to: 0.92 },
 ];
 const words = ["const", "sudo", "</>", "git push", "nmap", "{ }", "=>", "chmod", "React", "0x5A", "Zane", "Aziz", "Billy", "<3", "0_0", ">\\_<"];
