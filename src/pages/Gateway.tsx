@@ -202,8 +202,25 @@ const Gateway = () => {
     };
     const handleScroll = () => scheduleTick();
 
+    // Own eased tween: native smooth scroll varies a lot between phones.
+    let tween = 0;
+    const stopTween = () => cancelAnimationFrame(tween);
+    const glide = (to: number) => {
+      stopTween();
+      if (reduced) return window.scrollTo(0, to);
+      const from = window.scrollY, t0 = performance.now();
+      const run = (t: number) => {
+        const k = clamp((t - t0) / 1100);
+        window.scrollTo(0, mix(from, to, k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2));
+        if (k < 1 && !done) tween = requestAnimationFrame(run);
+      };
+      tween = requestAnimationFrame(run);
+    };
+    window.addEventListener("wheel", stopTween, { passive: true });
+
     // Drag sideways to spin the planet; tap to fly to the next chapter.
     const down = (e: PointerEvent) => {
+      stopTween();
       lastX = startX = e.clientX;
       startY = e.clientY;
       velocity = 0;
@@ -220,7 +237,7 @@ const Gateway = () => {
       const travel = document.documentElement.scrollHeight - window.innerHeight;
       const now = window.scrollY / travel;
       const stop = [0.49, 0.8, 1].find((s) => s > now + 0.02) ?? 1;
-      window.scrollTo({ top: stop * travel, behavior: reduced ? "auto" : "smooth" });
+      glide(stop * travel);
     };
     window.addEventListener("pointerdown", down);
     window.addEventListener("pointermove", move);
@@ -233,6 +250,8 @@ const Gateway = () => {
     scheduleTick();
     return () => {
       cancelAnimationFrame(frame);
+      stopTween();
+      window.removeEventListener("wheel", stopTween);
       window.removeEventListener("pointerdown", down);
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);

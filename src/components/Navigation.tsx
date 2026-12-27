@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -134,6 +135,7 @@ export const Navigation = ({
     setIsMuted(newState);
   };
 
+  const navigate = useNavigate();
   const handleToggleUniverse = (e: React.MouseEvent) => {
     e.stopPropagation();
     sound.playClick();
@@ -413,7 +415,11 @@ export const Navigation = ({
                 {/* Total-Conversion Universe Theme Button (Instant & 100% Functional) */}
                 <button
                   type="button"
-                  onClick={handleToggleUniverse}
+                  onClick={(e) => {
+                    // Phones open the ASCII Art Studio; larger screens switch universe.
+                    if (window.matchMedia("(max-width: 639px)").matches) navigate("/ascii-art");
+                    else handleToggleUniverse(e);
+                  }}
                   className="relative z-20 pointer-events-auto px-2 sm:px-2.5 py-1.5 bg-white/10 hover:bg-white/20 border border-white/40 text-white rounded-lg font-mono text-[10px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer active:scale-95 transition-all shrink-0 ml-0.5"
                   title="Transform Entire Site into EXISTENCE Monochrome ASCII Universe"
                   aria-label="Toggle Total-Conversion Universe Theme"

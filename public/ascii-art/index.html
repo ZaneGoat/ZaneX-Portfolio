@@ -1269,7 +1269,40 @@
       .brand-sub { display: none; }
       .font-list { grid-template-columns: 1fr; }
     }
+
+    /* Match the portfolio theme (default palette) */
+    :root, [data-theme="phosphor"] {
+      --bg: hsl(228 80% 5%); --bg-elev: hsl(228 65% 7%); --panel: hsl(228 60% 8%);
+      --panel-hover: hsl(228 48% 13%); --stage: hsl(228 80% 3%);
+      --border: hsl(228 35% 17%); --border-strong: hsl(228 30% 27%);
+      --accent: hsl(158 100% 53%); --accent-soft: hsl(158 100% 53% / 0.13);
+      --art: hsl(158 100% 60%); --art-glow: hsl(158 100% 53% / 0.45);
+    }
+    :root { --mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace; }
+
+    /* Phones: one screen, result on top, controls scroll below */
+    @media (max-width: 640px) {
+      html, body { height: 100%; min-height: 0; overflow: hidden; }
+      body { height: 100dvh; }
+      .topbar { position: static; gap: 0.4rem; padding: 0.4rem 0.5rem; }
+      .brand, .footer-bar { display: none; }
+      .nav-tabs { width: 100%; flex-wrap: nowrap; overflow-x: auto; }
+      .nav-tab { flex: 1 0 auto; padding: 0.4rem 0.6rem; font-size: 0.72rem; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .workspace { flex: 1; min-height: 0; width: 100%; padding: 0.5rem; display: flex; flex-direction: column; }
+      .tab-view.active { flex: 1; min-height: 0; overflow-y: auto; }
+      .tab-view.active > div:has(> .studio-grid) { height: 100%; }
+      .studio-grid { height: 100%; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 46%) minmax(0, 1fr); gap: 0.5rem; }
+      .stage-panel { order: -1; min-height: 0 !important; height: 100%; overflow: hidden; }
+      .stage-well { flex: 1; min-height: 0; overflow: auto; padding: 0.5rem; }
+      .stage-toolbar, .stage-footer { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; padding: 0.3rem 0.5rem; }
+      .stage-controls, .stage-toolbar > *, .stage-footer > * { flex-wrap: nowrap; flex-shrink: 0; }
+      .stage-footer .btn { white-space: nowrap; }
+      .rail { position: static; min-height: 0; max-height: none; overflow-y: auto; }
+      .rail > * { flex-shrink: 0; }
+    }
   </style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap">
 </head>
 <body class="crt">
   <!-- ===================================================================
