@@ -111,6 +111,7 @@ const Gateway = () => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
     const total = window.innerWidth < 600 ? 260 : 540;
     const particles: Particle[] =
       canvas && ctx
@@ -136,6 +137,8 @@ const Gateway = () => {
     let p = 0;
     let frame = 0;
     let done = false;
+    let last = 0;
+    let beat = 0;
     let lastPhase = "";
     let lastPercent = "";
 
@@ -341,9 +344,6 @@ const Gateway = () => {
       frame = 0;
       const step = last ? Math.min(3, (now - last) / 16.7) : 1;
       last = now;
-      drag += velocity * step;
-      velocity *= Math.pow(0.93, step);
-      if (Math.abs(velocity) < 0.001) velocity = 0;
       const travel = document.documentElement.scrollHeight - window.innerHeight;
       const target = travel > 0 ? clamp(window.scrollY / travel) : 0;
       p += (target - p) * (reduced ? 1 : 1 - Math.pow(touch ? 0.84 : 0.91, step)); // easing makes scrubbing feel like film
@@ -510,12 +510,6 @@ const Gateway = () => {
     scheduleTick();
     return () => {
       cancelAnimationFrame(frame);
-      stopTween();
-      window.removeEventListener("wheel", stopTween);
-      window.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-      window.removeEventListener("pointercancel", up);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("pointermove", handlePointerMove);
