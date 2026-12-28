@@ -11,7 +11,7 @@ This note explains the current scroll-world implementation and gives future chan
 
 ## How scroll drives the film
 
-The film spans `420svh`; passive scroll and resize events schedule a `requestAnimationFrame` update. Progress is clamped from the page's scroll offset and eased toward the scroll target.
+The film spans `600svh`; passive scroll and resize events schedule a `requestAnimationFrame` update. Progress is clamped from the page's scroll offset and eased toward the scroll target.
 
 - The canvas gathers deterministic code particles into a rotating planet, then opens the planet into a tunnel. Particle geometry is prepared once per visit; animation frames only run while scroll progress is catching up to the latest target.
 - Three caption beats fade in and out across the journey. A full-screen flash and bottom progress line follow progress.
