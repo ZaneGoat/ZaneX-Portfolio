@@ -65,11 +65,11 @@ export const systemSpecsByPersona: Record<Persona, SystemSpecs> = {
     os: "Cozy Battlestation & DualSense",
     shell: "Lo-Fi beats & midnight conversations",
     uptime: "Always down for good vibes",
-    bio: "Welcome to my space! Grab some hot Moroccan mint tea, throw on the Zanophy playlist, and kick back. You don't need to know code, Linux terminals, or tech jargon to hang out here—just good energy, real conversations, late-night gaming, and creative ideas.",
+    bio: "Welcome to our space! Grab some hot Moroccan tea or whatever you like, throw on the Zanophy playlist, and kick back. You don't need to know code, Linux terminals, or tech jargon to hang out here—just good energy, real conversations, late-night gaming, and creative ideas. (You can have all of this if you know how to do it, but it's not required!)",
     stats: [
-      { value: "4+ Pots", label: "Mint Tea / Day" },
-      { value: "24/7", label: "Lo-Fi & Chill Beats" },
-      { value: "3 AM", label: "Gaming & Deep Chats" }
+      { value: "4+ Pots", label: "Tea or coffee, depends on the day" },
+      { value: "24/7", label: "Lo-Fi & chill beats — and more" },
+      { value: "3 AM", label: "You never know what time brings at night" }
     ]
   }
 };
@@ -106,7 +106,7 @@ export const skillsData: SkillCategory[] = [
     icon: Shield,
     description: "Direct hardware register control, RF signal processing, and network auditing.",
     skills: [
-      { name: "Wi-Fi CSI Doppler Sensing", level: 90, tag: "802.11 RF" },
+      { name: "Wi-Fi CSI Doppler Sensing (Testing only — that's some wild stuff)", level: 90, tag: "802.11 RF" },
       { name: "Embedded Controller (EC) I/O", level: 92, tag: "Linux Firmware" },
       { name: "USB HID & Gamepad Drivers", level: 88, tag: "Low-Latency" },
       { name: "Network Recon & Auditing", level: 86, tag: "Security" },
@@ -130,14 +130,14 @@ export const projectsData: Project[] = [];
 
 export const friendLoungeData = {
   gamerTag: "ZaneGoat",
-  favoriteGames: ["Cyberpunk 2077", "Counter-Strike 2", "Elden Ring", "Dead Cells", "Cozy Indies"],
+  favoriteGames: ["Cyberpunk 2077", "Counter-Strike 2", "Rocket League", "Dead Cells", "Brawlhalla", "Valorant", "Minecraft", "GTA V"],
   vibeTrack: "Moroccan Lo-Fi & Smooth Jazz",
-  teaIntake: "4+ Pots of Moroccan Mint Tea / day",
-  homieNote: "Glad you stopped by! No dev knowledge required here. Drop a note on the board, vibe to the music, or challenge me in the arcade."
+  teaIntake: "4+ Pots of Moroccan Coffee or Tea / day",
+  homieNote: "Lovely to see you here! No dev knowledge required here. Just enjoy, drop a note on the board, vibe to the music, or challenge me in the arcade."
 };
 
 export const contactLinks = [
-  { icon: MessageSquare, label: "Discord", href: "https://discord.gg/rVDZwx4XV", display: "discord.gg/rVDZwx4XV" },
+  { icon: MessageSquare, label: "Discord (Needs access)", href: "https://discord.gg/rVDZwx4XV", display: "discord.gg/rVDZwx4XV" },
   { icon: Mail, label: "Email", href: "mailto:azizmaaizat@outlook.com", display: "azizmaaizat@outlook.com" },
   { icon: Github, label: "GitHub", href: "https://github.com/ZaneGoat", display: "github.com/ZaneGoat" },
   { icon: Globe, label: "Source Code", href: "https://github.com/ZaneGoat/ZaneX-Portfolio", display: "ZaneX-Portfolio" }
@@ -203,7 +203,7 @@ export const pricingTiers: PricingTier[] = [
     index: "03",
     name: "Systems & Dedicated Eng",
     tagline: "Heavy backend architecture, scrapers & Linux systems",
-    price: "$899.98",
+    price: "$899.98 Just kidding",
     period: "/ mo",
     badge: "Priority",
     description: "Senior-level execution for complex backends, automated data pipelines, custom hardware/RF tools, and multi-service stacks.",
@@ -223,7 +223,7 @@ export const pricingTiers: PricingTier[] = [
 export const terminalCommandsHelp = [
   { cmd: "help", desc: "List all available terminal commands" },
   { cmd: "neofetch", desc: "Display ZaneOS system telemetry and specs" },
-  { cmd: "whoami", desc: "Display operator identity & security clearance" },
+  { cmd: "whoami", desc: "Aziz Assahbi, do you know who you are?" },
   { cmd: "pricing", desc: "View monthly engineering plans ($199.98 – $899.98/mo)" },
   { cmd: "ctf [flag]", desc: "Hack My Portfolio CTF bounty board & flag submission" },
   { cmd: "csi [--gui]", desc: "Wi-Fi CSI Doppler radar & 64 OFDM subcarrier visualizer" },
@@ -256,7 +256,7 @@ export const navLinks = [
   { name: "Overview", href: "#overview" },
   { name: "Repositories", href: "#repositories" },
   { name: "Principles", href: "#philosophy" },
-  { name: "Pricing", href: "#pricing" },
+  { name: "Rire da7k Wlh", href: "#pricing" },
   { name: "Arena", href: "#games" },
   { name: "Contact", href: "#contact" }
 ];

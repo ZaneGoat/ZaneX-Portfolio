@@ -54,6 +54,7 @@ export const Navigation = ({
   const [isMuted, setIsMuted] = useState(sound.isMuted());
   const [activeHref, setActiveHref] = useState<string>("#overview");
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [plansJokePos, setPlansJokePos] = useState<{ left: number; top: number } | null>(null);
 
   useEffect(() => {
     const syncMute = (e: Event) => {
@@ -148,11 +149,31 @@ export const Navigation = ({
   const renderVisorSectorLink = (link: { name: string; href: string }, indexNum: number) => {
     const isActive = activeHref === link.href;
     const shortName = SHORT_LABELS[link.name] || link.name;
+    const isPlans = link.href === "#pricing" && shortName === "Plans";
 
     return (
       <a
         key={link.name}
         href={link.href}
+        title={isPlans ? "just kidding" : undefined}
+        onMouseEnter={
+          isPlans
+            ? (e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setPlansJokePos({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
+              }
+            : undefined
+        }
+        onMouseLeave={isPlans ? () => setPlansJokePos(null) : undefined}
+        onFocus={
+          isPlans
+            ? (e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                setPlansJokePos({ left: rect.left + rect.width / 2, top: rect.bottom + 8 });
+              }
+            : undefined
+        }
+        onBlur={isPlans ? () => setPlansJokePos(null) : undefined}
         onClick={() => {
           sound.playClick();
           setActiveHref(link.href);
@@ -447,6 +468,22 @@ export const Navigation = ({
           </div>
         </div>
       </motion.header>
+
+      <AnimatePresence>
+        {plansJokePos && (
+          <motion.div
+            initial={{ opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14 }}
+            style={{ left: plansJokePos.left, top: plansJokePos.top }}
+            aria-hidden="true"
+            className="pointer-events-none fixed z-[60] -translate-x-1/2 rounded border border-primary/50 bg-[#050914]/95 px-2.5 py-1 font-mono text-[10px] font-bold tracking-wide text-primary shadow-[0_8px_24px_rgba(0,0,0,0.9),0_0_12px_rgba(0,255,158,0.2)] whitespace-nowrap"
+          >
+            just kidding
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Floating Tactical Visor Drawer (Mobile & Tablet < lg) */}
       <AnimatePresence>
