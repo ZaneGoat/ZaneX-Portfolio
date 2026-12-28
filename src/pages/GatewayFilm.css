@@ -1,8 +1,318 @@
-.film { height: 600vh; height: 600svh; background: hsl(var(--background)); }
-.film-stage { position: fixed; inset: 0; overflow: hidden; color: hsl(var(--foreground)); font-family: "IBM Plex Mono", monospace; }
-.film-screen { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.film-shot { position: absolute; left: 1.25rem; right: 1.25rem; bottom: 12%; text-align: center; opacity: 0; text-shadow: 0 2px 18px hsl(var(--background)), 0 0 6px hsl(var(--background)); pointer-events: none; }
-.film-shot h1, .film-shot h2 { margin: 0; font-family: "Space Mono", monospace; font-size: clamp(2.3rem, 8vw, 6rem); line-height: 1.02; letter-spacing: -0.07em; }
-.film-shot p { margin: 0.8rem 0 0; font-size: clamp(0.85rem, 2vw, 1.1rem); }
-.film-flash { position: absolute; inset: 0; background: hsl(var(--background)); opacity: 0; pointer-events: none; }
-.film-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: hsl(var(--primary)); transform: scaleX(0); transform-origin: left; }
+.film {
+  --film-bg: #000000;
+  --film-surface: #0a0a0a;
+  --film-fg: #f5f5f5;
+  --film-muted: #9a9a9a;
+  --film-dim: #4d4d4d;
+  --film-line: rgba(255, 255, 255, 0.14);
+  --film-line-strong: rgba(255, 255, 255, 0.34);
+
+  position: relative;
+  height: 600vh;
+  height: 600svh;
+  background: var(--film-bg);
+  color: var(--film-fg);
+}
+
+.film-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--film-bg);
+  color: var(--film-fg);
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  isolation: isolate;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.film-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.film-screen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.06);
+}
+
+/* Monochrome cinema vignette & subtle 35mm grain */
+.film-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 48%, transparent 32%, rgba(0, 0, 0, 0.52) 72%, rgba(0, 0, 0, 0.92) 100%);
+}
+
+.film-grain {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+
+.film-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgba(255, 255, 255, 0.02) 3px 4px
+  );
+  opacity: 0.5;
+}
+
+/* Delicate corner framing reticle */
+.film-frame {
+  position: absolute;
+  inset: clamp(0.85rem, 2.2vw, 1.75rem);
+  z-index: 4;
+  pointer-events: none;
+}
+
+.film-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--film-line-strong);
+  border-style: solid;
+  border-width: 0;
+}
+
+.film-corner-tl { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+.film-corner-tr { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+.film-corner-bl { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+.film-corner-br { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Top minimal monochrome HUD */
+.film-hud-top {
+  position: absolute;
+  top: clamp(1.35rem, 3vw, 2.4rem);
+  left: clamp(1.5rem, 3.6vw, 3rem);
+  right: clamp(1.5rem, 3.6vw, 3rem);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: clamp(0.6rem, 0.9vw, 0.72rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--film-muted);
+  pointer-events: none;
+}
+
+.film-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--film-fg);
+}
+
+.film-brand-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--film-fg);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+}
+
+.film-brand-sep {
+  color: var(--film-dim);
+}
+
+.film-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-phase {
+  color: var(--film-muted);
+}
+
+.film-percent {
+  color: var(--film-fg);
+  min-width: 3.4ch;
+  text-align: right;
+}
+
+/* Scene captions */
+.film-shot {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: clamp(4.5rem, 11vh, 7.2rem);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.film-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: 0.95rem;
+  font-size: clamp(0.58rem, 0.85vw, 0.68rem);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--film-muted);
+  text-shadow: 0 2px 14px #000;
+}
+
+.film-eyebrow-rule {
+  display: inline-block;
+  width: 1.4rem;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.film-shot h1,
+.film-shot h2 {
+  margin: 0;
+  color: var(--film-fg);
+  font-family: "Space Mono", "IBM Plex Mono", monospace;
+  font-size: clamp(2.15rem, 7.4vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  text-shadow:
+    0 2px 24px rgba(0, 0, 0, 0.95),
+    0 0 8px rgba(0, 0, 0, 0.9);
+}
+
+.film-shot p {
+  max-width: 34rem;
+  margin: 0.95rem 0 0;
+  color: rgba(245, 245, 245, 0.78);
+  font-size: clamp(0.78rem, 1.5vw, 1.02rem);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.95),
+    0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+/* Subtle bottom scroll cue (fades once scrolling begins) */
+.film-scroll-cue {
+  position: absolute;
+  bottom: clamp(1.35rem, 3vh, 2.2rem);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  transform: translateX(-50%);
+  color: var(--film-muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.film-scroll-line {
+  width: 1px;
+  height: 1.6rem;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), transparent);
+}
+
+/* Monochrome flash overlay into /portfolio */
+.film-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: radial-gradient(circle at 50% 50%, #ffffff 0%, #dcdcdc 42%, #000000 100%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+
+/* Hairline progress bar */
+.film-bar-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.film-bar {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
+  transform: scaleX(0);
+  transform-origin: left;
+  will-change: transform;
+}
+
+@media (max-width: 600px) {
+  .film-frame {
+    inset: 0.65rem;
+  }
+
+  .film-hud-top {
+    top: 1.15rem;
+    left: 1.15rem;
+    right: 1.15rem;
+    font-size: 0.55rem;
+    letter-spacing: 0.14em;
+  }
+
+  .film-phase {
+    display: none;
+  }
+
+  .film-shot {
+    left: 1rem;
+    right: 1rem;
+    bottom: 5.25rem;
+  }
+
+  .film-eyebrow {
+    margin-bottom: 0.65rem;
+    font-size: 0.52rem;
+    letter-spacing: 0.2em;
+  }
+
+  .film-shot p {
+    margin-top: 0.65rem;
+    font-size: 0.78rem;
+  }
+
+  .film-scroll-cue {
+    bottom: 1.1rem;
+    font-size: 0.52rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-shot,
+  .film-scroll-cue,
+  .film-flash,
+  .film-bar {
+    will-change: auto;
+  }
+}
