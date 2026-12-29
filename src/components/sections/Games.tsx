@@ -1,4 +1,5 @@
-import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon } from "lucide-react";
+import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
 import { sound } from "@/lib/sound";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CelestialZenLogo } from "@/components/CelestialZenLogo";
@@ -133,7 +134,7 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
               </p>
             </div>
 
-            <div className="shrink-0 bg-black/55 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-1.5 text-xs md:min-w-[220px]">
+            <div className="shrink-0 bg-black/55 border border-white/10 rounded-xl p-3.5 sm:p-4 space-y-2.5 text-xs md:min-w-[220px]">
               <div className="flex items-center justify-between gap-4">
                 <span className="text-muted-foreground">Status</span>
                 <span className="text-amber-300 font-bold">Active Dev</span>
@@ -146,6 +147,14 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
                 <span className="text-muted-foreground">ETA</span>
                 <span className="text-foreground font-semibold">Takes time (if alive)</span>
               </div>
+              <Link
+                to="/arcade"
+                onClick={() => sound.playClick()}
+                className="mt-1 w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 font-mono text-[11px] font-bold text-primary hover:bg-primary/20 transition-colors"
+              >
+                <span>OPEN GAME VAULT</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

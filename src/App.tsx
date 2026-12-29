@@ -10,6 +10,7 @@ import Index from "./pages/Index";
 import AsciiArtStudio from "./pages/AsciiArtStudio";
 
 const NotFound = lazy(() => import("./pages/NotFound"));
+const ArcadeStore = lazy(() => import("./pages/ArcadeStore"));
 
 const PortfolioRoute = () => (
   <>
@@ -35,6 +36,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Gateway />} />
                 <Route path="/portfolio" element={<PortfolioRoute />} />
+                <Route path="/arcade" element={<ArcadeStore />} />
                 <Route path="/ascii-art" element={<AsciiArtStudio />} />
                 <Route path="/game" element={<Navigate to="/portfolio" replace />} />
                 <Route path="/arcane-maze" element={<Navigate to="/portfolio" replace />} />

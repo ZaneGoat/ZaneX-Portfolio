@@ -1,5 +1,5 @@
 import {
-  Shield, Mail, Github, Globe, MessageSquare,
+  Shield, Mail, Github, Globe, MessageSquare, Send,
   Database, Cpu, Server, LucideIcon
 } from "lucide-react";
 
@@ -137,7 +137,8 @@ export const friendLoungeData = {
 };
 
 export const contactLinks = [
-  { icon: MessageSquare, label: "Discord (Needs access)", href: "https://discord.gg/rVDZwx4XV", display: "discord.gg/rVDZwx4XV" },
+  { icon: MessageSquare, label: "Discord (Needs access)", href: "https://discord.com/invite/5Z9uCxkkNF", display: "discord.com/invite/5Z9uCxkkNF" },
+  { icon: Send, label: "Telegram", href: "https://t.me/glorianights", display: "t.me/glorianights" },
   { icon: Mail, label: "Email", href: "mailto:azizmaaizat@outlook.com", display: "azizmaaizat@outlook.com" },
   { icon: Github, label: "GitHub", href: "https://github.com/ZaneGoat", display: "github.com/ZaneGoat" },
   { icon: Globe, label: "Source Code", href: "https://github.com/ZaneGoat/ZaneX-Portfolio", display: "ZaneX-Portfolio" }

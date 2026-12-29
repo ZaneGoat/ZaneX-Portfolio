@@ -1419,12 +1419,12 @@ Allow: /
               <p className="text-muted-foreground">Gaming lobbies, beats swap, side projects & late-night chats:</p>
               <p className="pt-1">
                 <a
-                  href="https://discord.gg/rVDZwx4XV"
+                  href="https://discord.com/invite/5Z9uCxkkNF"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-indigo-300 font-bold underline hover:text-white"
                 >
-                  https://discord.gg/rVDZwx4XV
+                  https://discord.com/invite/5Z9uCxkkNF
                 </a>
               </p>
             </div>

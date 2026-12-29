@@ -352,7 +352,7 @@ export const FriendLoungeCard: React.FC = () => {
 
             {/* Official Discord Server Banner */}
             <a
-              href="https://discord.gg/rVDZwx4XV"
+              href="https://discord.com/invite/5Z9uCxkkNF"
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => sound.playClick()}
@@ -367,7 +367,7 @@ export const FriendLoungeCard: React.FC = () => {
                     Official Discord Server
                   </span>
                   <span className="text-[11px] text-muted-foreground truncate block font-mono">
-                    discord.gg/rVDZwx4XV · Gaming, beats & chats
+                    discord.com/invite/5Z9uCxkkNF · Gaming, beats & chats
                   </span>
                 </div>
               </div>

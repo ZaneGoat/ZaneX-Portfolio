@@ -40,7 +40,7 @@ const friendCollabTiers: FriendCollabTier[] = [
     ],
     idealFor: "Friends who want to game or talk past midnight",
     cta: "Join Discord Server",
-    mailHref: "https://discord.gg/rVDZwx4XV"
+    mailHref: "https://discord.com/invite/5Z9uCxkkNF"
   },
   {
     id: "creative-collab",

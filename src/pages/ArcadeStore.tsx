@@ -1,0 +1,262 @@
+import { useMemo, useState } from "react";
+import { ArrowUpLeft, ExternalLink, Gamepad2, Search, Sparkles, Lock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { MatrixRain } from "@/components/MatrixRain";
+import { MatrixWatchingEye } from "@/components/MatrixWatchingEye";
+import { sound } from "@/lib/sound";
+
+type GameCategory = "All" | "Atmospheric" | "Arcade" | "Upcoming";
+
+interface StoreGame {
+  id: string;
+  title: string;
+  studio: string;
+  category: Exclude<GameCategory, "All">;
+  description: string;
+  url?: string;
+  tags: string[];
+  badge: string;
+  featured?: boolean;
+}
+
+const STORE_GAMES: StoreGame[] = [
+  {
+    id: "nights-gloria",
+    title: "Nights",
+    studio: "madebygloria.com",
+    category: "Atmospheric",
+    description:
+      "Interactive night-time web experience. Launches directly into the full standalone world in a clean new tab.",
+    url: "https://nights.madebygloria.com/",
+    tags: ["WebGL", "Interactive", "External"],
+    badge: "FEATURED // LIVE",
+    featured: true,
+  },
+  {
+    id: "slot-02",
+    title: "Vault Slot 02",
+    studio: "Queued Release",
+    category: "Upcoming",
+    description:
+      "Reserved storefront slot for the next curated web game redirect. Add a URL in STORE_GAMES to activate.",
+    tags: ["Pending", "Curated"],
+    badge: "STANDBY",
+  },
+  {
+    id: "slot-03",
+    title: "Vault Slot 03",
+    studio: "Queued Release",
+    category: "Upcoming",
+    description:
+      "Reserved storefront slot for upcoming interactive builds and external arcade drops.",
+    tags: ["Pending", "Curated"],
+    badge: "STANDBY",
+  },
+];
+
+const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Upcoming"];
+
+const ArcadeStore = () => {
+  const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<GameCategory>("All");
+
+  const filteredGames = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return STORE_GAMES.filter((game) => {
+      const matchesCategory = activeCategory === "All" || game.category === activeCategory;
+      const matchesQuery =
+        !q ||
+        game.title.toLowerCase().includes(q) ||
+        game.studio.toLowerCase().includes(q) ||
+        game.description.toLowerCase().includes(q) ||
+        game.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesCategory && matchesQuery;
+    });
+  }, [query, activeCategory]);
+
+  const liveCount = STORE_GAMES.filter((g) => Boolean(g.url)).length;
+
+  return (
+    <div className="min-h-screen relative overflow-x-hidden bg-background text-foreground font-sans selection:bg-primary selection:text-background">
+      <MatrixRain />
+      <div className="scanlines fixed inset-0 pointer-events-none z-10 opacity-30" />
+
+      {/* Top Sticky Visor Header with Cursor-Following Overwatch Eye */}
+      <header className="sticky top-0 z-40 border-b border-primary/20 bg-background/80 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 grid grid-cols-3 items-center gap-2">
+          <div className="flex items-center justify-start">
+            <Link
+              to="/portfolio"
+              state={{ skipIntro: true }}
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] font-bold text-primary transition-colors hover:bg-primary/15"
+              aria-label="Return to portfolio"
+            >
+              <ArrowUpLeft aria-hidden="true" size={14} />
+              <span>PORTFOLIO</span>
+            </Link>
+          </div>
+
+          {/* Center Cursor-Following Eye */}
+          <div className="flex items-center justify-center select-none">
+            <div className="relative p-0.5 rounded-xl visor-cradle">
+              <MatrixWatchingEye />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end font-mono text-[11px]">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-black/50 px-2.5 py-1 text-primary/90">
+              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+              <span>{String(liveCount).padStart(2, "0")} LIVE</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main className="relative z-20 max-w-6xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 space-y-8">
+        {/* Storefront Hero */}
+        <section className="hud-card p-6 sm:p-8 border border-primary/25">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-2.5 max-w-2xl">
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-primary">
+                <Gamepad2 className="w-4 h-4" />
+                <span>ZaneX // Redirect Store</span>
+              </div>
+              <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
+                Game Vault
+              </h1>
+              <p className="font-mono text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                Curated external web games and interactive worlds. Select any live title to launch directly on its host site.
+              </p>
+            </div>
+
+            {/* Search Input */}
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="w-4 h-4 text-primary/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter games or tags..."
+                aria-label="Filter games"
+                className="w-full rounded-lg border border-primary/25 bg-black/60 pl-9 pr-3 py-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
+              />
+            </div>
+          </div>
+
+          {/* Category Filter Pills */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((category) => {
+              const active = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setActiveCategory(category);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer border ${
+                    active
+                      ? "bg-primary text-background border-primary shadow-[0_0_16px_rgba(0,255,157,0.25)]"
+                      : "bg-black/50 text-muted-foreground border-white/10 hover:border-primary/35 hover:text-foreground"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Store Card Grid */}
+        {filteredGames.length === 0 ? (
+          <div className="hud-card p-10 text-center font-mono text-sm text-muted-foreground">
+            No games match "{query}".
+          </div>
+        ) : (
+          <section
+            aria-label="Game catalog"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+          >
+            {filteredGames.map((game) => {
+              const isLive = Boolean(game.url);
+              return (
+                <article
+                  key={game.id}
+                  className={`hud-card p-5 sm:p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5 ${
+                    game.featured
+                      ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
+                      : "border border-white/10 opacity-85"
+                  }`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider border ${
+                          isLive
+                            ? "bg-primary/15 border-primary/35 text-primary"
+                            : "bg-white/5 border-white/15 text-muted-foreground"
+                        }`}
+                      >
+                        {isLive ? <Sparkles className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                        {game.badge}
+                      </span>
+                      <span className="font-mono text-[11px] text-muted-foreground truncate">
+                        {game.studio}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h2 className="text-xl font-black uppercase tracking-tight text-foreground mb-2">
+                        {game.title}
+                      </h2>
+                      <p className="font-mono text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        {game.description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {game.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded border border-white/10 bg-black/50 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {isLive && game.url ? (
+                    <a
+                      href={game.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => sound.playBoot()}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-background font-mono font-bold py-3 text-xs sm:text-sm hover:bg-primary/90 active:scale-[0.98] transition-all"
+                    >
+                      <span>LAUNCH GAME</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-black/40 text-muted-foreground font-mono font-bold py-3 text-xs sm:text-sm cursor-not-allowed"
+                    >
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>COMING SOON</span>
+                    </button>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+};
+
+export default ArcadeStore;
