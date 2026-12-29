@@ -315,7 +315,7 @@ export const CyberdeckFAB = ({
 
               <button
                 onClick={handleEnableMotionSensors}
-                className={`w-full flex items-center justify-between py-1.5 px-3 rounded-lg border text-[10px] font-bold active:scale-95 transition-transform ${
+                className={`w-full flex items-center justify-between py-1.5 px-3 rounded-lg border text-[10px] font-bold active:scale-95 transition-transform cursor-pointer ${
                   sensorsEnabled
                     ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-400"
                     : "border-primary/30 bg-primary/5 text-primary/80 hover:text-primary"
@@ -329,6 +329,27 @@ export const CyberdeckFAB = ({
                 <span className="uppercase text-[9px] px-1.5 py-0.5 rounded font-black border border-current/30">
                   {sensorsEnabled ? "ACTIVE" : "ALLOW"}
                 </span>
+              </button>
+
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  sound.haptic(30);
+                  setIsOpen(false);
+                  window.dispatchEvent(
+                    new CustomEvent("zanex:open-hint", {
+                      detail: { platform: window.innerWidth < 768 ? "phone" : "none" }
+                    })
+                  );
+                }}
+                className="w-full flex items-center justify-between py-1.5 px-3 rounded-lg border border-primary/30 bg-primary/5 text-primary/90 hover:bg-primary/15 text-[10px] font-bold active:scale-95 transition-all cursor-pointer"
+                title="Open Secret Hint & Phone Sensor Setup"
+              >
+                <div className="flex items-center gap-1.5">
+                  <ShieldAlert className="w-3.5 h-3.5 text-primary" />
+                  <span>HINT / PHONE SENSORS</span>
+                </div>
+                <span className="uppercase text-[9px] text-primary/70 font-mono">OPEN</span>
               </button>
             </div>
           </motion.div>

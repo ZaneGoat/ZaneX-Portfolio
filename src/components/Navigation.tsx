@@ -626,19 +626,35 @@ export const Navigation = ({
                 )}
               </div>
 
-              {/* Motion Sensors Trigger */}
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  window.dispatchEvent(new CustomEvent("zanex:request-motion-sensors"));
-                  setIsMenuOpen(false);
-                }}
-                className="w-full flex items-center justify-center gap-2 p-2 rounded-xl border border-primary/25 bg-primary/5 text-primary/90 font-bold text-[11px] cursor-pointer"
-              >
-                <Smartphone className="w-3.5 h-3.5 text-primary" />
-                <span>ALLOW MOTION SENSORS</span>
-              </button>
+              {/* Motion Sensors & Hint Shortcuts */}
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    window.dispatchEvent(new CustomEvent("zanex:request-motion-sensors"));
+                    setIsMenuOpen(false);
+                  }}
+                  className="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-primary/25 bg-primary/5 text-primary/90 font-bold text-[11px] cursor-pointer"
+                >
+                  <Smartphone className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>ALLOW SENSORS</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setIsMenuOpen(false);
+                    window.dispatchEvent(
+                      new CustomEvent("zanex:open-hint", { detail: { platform: "phone" } })
+                    );
+                  }}
+                  className="flex items-center justify-center gap-1.5 p-2 rounded-xl border border-primary/25 bg-primary/10 text-primary font-bold text-[11px] cursor-pointer"
+                >
+                  <ShieldAlert className="w-3.5 h-3.5 text-primary shrink-0" />
+                  <span>HINT // SENSORS</span>
+                </button>
+              </div>
             </div>
           </motion.div>
         )}

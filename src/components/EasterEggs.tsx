@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldAlert, Zap, CheckCircle2, Smartphone, Terminal, Eye } from "lucide-react";
 import { sound } from "@/lib/sound";
@@ -18,8 +19,12 @@ interface ClickParticle {
 }
 
 const KONAMI_CODE = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+const CRIMSON_SNOOZE_MS = 3 * 60 * 1000;
+const CRIMSON_SNOOZE_KEY = "zanex_crimson_snooze_until";
+const CRIMSON_TRIGGERS_KEY = "zanex_crimson_trigger_count";
 
 export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = false }: EasterEggsProps) => {
+  const navigate = useNavigate();
   const [clickCount, setClickCount] = useState(0);
   const [showClickExploit, setShowClickExploit] = useState(false);
   const [showSecretButton, setShowSecretButton] = useState(false);
@@ -30,8 +35,49 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
   const [crimsonGlitch, setCrimsonGlitch] = useState(false);
   const [ryukActive, setRyukActive] = useState(false);
   const [shinigamiDealUnlocked, setShinigamiDealUnlocked] = useState(false);
+  const [crimsonTriggerCount, setCrimsonTriggerCount] = useState(() => {
+    try {
+      const saved = Number(sessionStorage.getItem(CRIMSON_TRIGGERS_KEY));
+      return Number.isFinite(saved) && saved > 0 ? saved : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const clickCountRef = useRef(0);
+  const crimsonSnoozeUntilRef = useRef<number>((() => {
+    try {
+      const saved = Number(localStorage.getItem(CRIMSON_SNOOZE_KEY));
+      return Number.isFinite(saved) && saved > Date.now() ? saved : 0;
+    } catch {
+      return 0;
+    }
+  })());
   const pausedRef = useRef(false);
   const disabledRef = useRef(disabled);
+
+  const isCrimsonSnoozed = useCallback(() => {
+    if (crimsonSnoozeUntilRef.current <= 0) return false;
+    if (Date.now() < crimsonSnoozeUntilRef.current) return true;
+    crimsonSnoozeUntilRef.current = 0;
+    try {
+      localStorage.removeItem(CRIMSON_SNOOZE_KEY);
+    } catch {
+      // ignore
+    }
+    return false;
+  }, []);
+
+  const recordCrimsonTrigger = useCallback(() => {
+    setCrimsonTriggerCount(prev => {
+      const next = prev + 1;
+      try {
+        sessionStorage.setItem(CRIMSON_TRIGGERS_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     disabledRef.current = disabled;
@@ -134,19 +180,34 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
       setPermissionStatus("granted");
     }
 
-    // Desktop Konami Code listener
+    // Desktop Konami Code listener -> routes to Game Vault (/arcade)
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (disabledRef.current) return;
+      if (disabledRef.current || e.repeat) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = e.key.toLowerCase();
       const idx = konamiIndexRef.current;
-      if (e.key === KONAMI_CODE[idx]) {
+      if (key === KONAMI_CODE[idx].toLowerCase()) {
         konamiIndexRef.current = idx + 1;
         sound.playKeypress();
         if (konamiIndexRef.current === KONAMI_CODE.length) {
-          sound.playMatrixDrop();
-          onOpenMatrixTakeover();
+          sound.playBoot();
           setShowHint(false);
           konamiIndexRef.current = 0;
+          navigate("/arcade");
         }
+      } else if (key === KONAMI_CODE[0].toLowerCase()) {
+        // Preserve leading ArrowUp overlap (e.g. Up, Up, Up, Down...)
+        konamiIndexRef.current = idx === 2 ? 2 : 1;
       } else {
         konamiIndexRef.current = 0;
       }
@@ -181,7 +242,7 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
       window.removeEventListener("touchcancel", handleHoldEnd);
       window.removeEventListener("zanex:request-motion-sensors", requestMotionPermission);
     };
-  }, [handleMotion, onOpenMatrixTakeover, requestMotionPermission]);
+  }, [handleMotion, navigate, requestMotionPermission]);
 
   // Click & Tap Counter with Binary Ripple Visuals & 10-14 Crimson Micro-Glitch
   // Uses pointerdown so mobile phone taps register 1:1 without double-tap zoom coalescing
@@ -190,6 +251,7 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
       if (
         pausedRef.current ||
         disabledRef.current ||
+        isCrimsonSnoozed() ||
         (typeof document !== "undefined" && Boolean(document.querySelector('[role="dialog"]')))
       ) {
         return;
@@ -216,41 +278,59 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
         setParticles(prev => [...prev.slice(-10), newParticle]);
       }
 
-      setClickCount(prev => {
-        const next = prev + 1;
-        // Secret hint button unlocks after 8 clicks
-        if (next === 8) {
-          sound.playSuccess();
-          setShowSecretButton(true);
-        }
-        // Clicks 10 to 14: 80ms crimson micro-glitch
-        if (next >= 10 && next <= 14) {
-          setCrimsonGlitch(true);
-          window.setTimeout(() => setCrimsonGlitch(false), 80);
-        }
-        // Click 15: Pause counter and summon the Shinigami Realm Confirmation Modal
-        if (next === 15) {
-          pausedRef.current = true;
-          sound.playSuccess();
-          setShowClickExploit(true);
-        }
-        return next;
-      });
+      const next = clickCountRef.current + 1;
+      clickCountRef.current = next;
+      setClickCount(next);
+
+      // Secret hint button unlocks after 8 clicks
+      if (next === 8) {
+        sound.playSuccess();
+        setShowSecretButton(true);
+      }
+      // Clicks 10 to 14: 80ms crimson micro-glitch
+      if (next >= 10 && next <= 14) {
+        setCrimsonGlitch(true);
+        window.setTimeout(() => setCrimsonGlitch(false), 80);
+      }
+      // Click 15: Pause counter and summon the Shinigami Realm Confirmation Modal
+      if (next === 15) {
+        pausedRef.current = true;
+        sound.playSuccess();
+        recordCrimsonTrigger();
+        setShowClickExploit(true);
+      }
     };
 
     const handleOpenRyukModal = () => {
       pausedRef.current = true;
       sound.playSuccess();
+      recordCrimsonTrigger();
       setShowClickExploit(true);
+    };
+
+    const handleOpenHint = (e: Event) => {
+      const custom = e as CustomEvent<{ platform?: "none" | "pc" | "phone" }>;
+      const targetPlatform = custom.detail?.platform;
+      if (targetPlatform) {
+        setHintPlatform(targetPlatform);
+      } else if (typeof window !== "undefined" && window.innerWidth < 768) {
+        setHintPlatform("phone");
+      } else {
+        setHintPlatform("none");
+      }
+      setShowSecretButton(false);
+      setShowHint(true);
     };
 
     window.addEventListener("pointerdown", handlePointerClick, { passive: true });
     window.addEventListener("zanex:open-ryuk-deal", handleOpenRyukModal);
+    window.addEventListener("zanex:open-hint", handleOpenHint);
     return () => {
       window.removeEventListener("pointerdown", handlePointerClick);
       window.removeEventListener("zanex:open-ryuk-deal", handleOpenRyukModal);
+      window.removeEventListener("zanex:open-hint", handleOpenHint);
     };
-  }, []);
+  }, [isCrimsonSnoozed, recordCrimsonTrigger]);
 
   const makeShinigamiDeal = () => {
     sound.playBoot();
@@ -265,6 +345,26 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
     sound.playClick();
     setShowClickExploit(false);
     setHasClaimed(false);
+    clickCountRef.current = 0;
+    setClickCount(0);
+    window.setTimeout(() => {
+      pausedRef.current = false;
+    }, 150);
+  };
+
+  const disableCrimsonFor3Min = () => {
+    sound.playClick();
+    const until = Date.now() + CRIMSON_SNOOZE_MS;
+    crimsonSnoozeUntilRef.current = until;
+    try {
+      localStorage.setItem(CRIMSON_SNOOZE_KEY, String(until));
+    } catch {
+      // ignore
+    }
+    setShowClickExploit(false);
+    setHasClaimed(false);
+    setCrimsonGlitch(false);
+    clickCountRef.current = 0;
     setClickCount(0);
     window.setTimeout(() => {
       pausedRef.current = false;
@@ -274,6 +374,7 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
   const handleRyukComplete = useCallback(() => {
     setRyukActive(false);
     setHasClaimed(false);
+    clickCountRef.current = 0;
     setClickCount(0);
     pausedRef.current = false;
   }, []);
@@ -378,12 +479,22 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
                   Cancel
                 </button>
               </div>
+
+              {crimsonTriggerCount >= 3 && (
+                <button
+                  type="button"
+                  onClick={disableCrimsonFor3Min}
+                  className="mt-3 text-[11px] font-mono text-[#686875] hover:text-[#f0f0f5] underline underline-offset-4 transition-colors cursor-pointer"
+                >
+                  Disable for 3 min
+                </button>
+              )}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Secret Hint Button (Desktop only so it never overlaps mobile Cyberdeck FAB) */}
+      {/* Secret Hint Button (Bottom-left on phones to avoid Cyberdeck FAB, bottom-right on desktop) */}
       <AnimatePresence>
         {showSecretButton && (
           <motion.button
@@ -394,9 +505,12 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
             onClick={() => {
               sound.playClick();
               setShowSecretButton(false);
+              if (typeof window !== "undefined" && window.innerWidth < 768) {
+                setHintPlatform("phone");
+              }
               setShowHint(true);
             }}
-            className="hidden md:flex fixed bottom-6 right-6 bg-black/90 border-2 border-primary text-primary px-5 py-3 rounded-xl font-mono text-xs font-bold z-[9999] items-center gap-2 shadow-[0_0_30px_hsl(var(--primary)/0.6)] cursor-pointer"
+            className="flex fixed bottom-4 left-4 md:left-auto md:bottom-6 md:right-6 bg-black/90 border-2 border-primary text-primary px-3.5 py-2.5 md:px-5 md:py-3 rounded-xl font-mono text-[11px] md:text-xs font-bold z-[9999] items-center gap-2 shadow-[0_0_30px_hsl(var(--primary)/0.6)] cursor-pointer"
           >
             <ShieldAlert className="w-4 h-4 text-primary animate-pulse" />
             <span>GET_HINT.txt</span>
@@ -434,9 +548,10 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
                     </button>
                     <button
                       onClick={() => setHintPlatform("phone")}
-                      className="p-3 border border-primary/30 rounded-lg hover:bg-primary/20 text-primary text-xs font-bold cursor-pointer"
+                      className="p-3 border border-primary/30 rounded-lg hover:bg-primary/20 text-primary text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5"
                     >
-                      Mobile / Phone
+                      <Smartphone className="w-3.5 h-3.5" />
+                      <span>Mobile / Phone</span>
                     </button>
                   </div>
                 </div>
@@ -447,18 +562,18 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
                       ↑ ↑ ↓ ↓ ← → ← → B A
                     </div>
                     <p className="text-[10px] text-primary/70 uppercase">
-                      Type Konami sequence to unleash Full Matrix Construct
+                      Type Konami sequence to unlock the Game Vault
                     </p>
                   </div>
                   <button
                     onClick={() => {
-                      sound.playMatrixDrop();
-                      onOpenMatrixTakeover();
+                      sound.playBoot();
                       setShowHint(false);
+                      navigate("/arcade");
                     }}
                     className="w-full py-2.5 bg-primary text-background font-bold text-xs rounded-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
                   >
-                    TRIGGER CONSTRUCT DIRECTLY →
+                    OPEN GAME VAULT →
                   </button>
                   <button
                     onClick={() => setHintPlatform("none")}
@@ -478,14 +593,25 @@ export const EasterEggs = ({ onOpenTerminal, onOpenMatrixTakeover, disabled = fa
                     </p>
 
                     {/* Sensor Permission Button / Status */}
-                    {isIosDevice && permissionStatus !== "granted" ? (
-                      <button
-                        onClick={requestMotionPermission}
-                        className="w-full py-2.5 bg-primary text-background text-xs font-bold rounded-lg shadow-[0_0_15px_hsl(var(--primary)/0.5)] flex items-center justify-center gap-1.5 hover:scale-105 active:scale-95 transition-all cursor-pointer"
-                      >
-                        <Zap className="w-3.5 h-3.5" />
-                        <span>ALLOW SENSORS (TAP HERE)</span>
-                      </button>
+                    {permissionStatus !== "granted" ? (
+                      <div className="space-y-1.5">
+                        <button
+                          onClick={requestMotionPermission}
+                          className="w-full py-2.5 bg-primary text-background text-xs font-bold rounded-lg shadow-[0_0_15px_hsl(var(--primary)/0.5)] flex items-center justify-center gap-1.5 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                        >
+                          <Smartphone className="w-3.5 h-3.5" />
+                          <span>
+                            {permissionStatus === "denied"
+                              ? "RETRY ENABLE SENSORS"
+                              : "ENABLE PHONE SENSORS"}
+                          </span>
+                        </button>
+                        {isIosDevice && (
+                          <p className="text-[10px] text-primary/70">
+                            Tap to allow iOS Motion &amp; Orientation sensors
+                          </p>
+                        )}
+                      </div>
                     ) : (
                       <div className="text-[11px] text-primary font-bold flex items-center justify-center gap-1.5 py-1">
                         <CheckCircle2 className="w-4 h-4 text-emerald-400" />
