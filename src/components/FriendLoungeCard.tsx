@@ -54,11 +54,6 @@ export const FriendLoungeCard: React.FC = () => {
               <h3 className="text-lg sm:text-xl font-bold text-foreground tracking-tight uppercase">
                 {isOperator ? "Live Guestbook & Lounge Scratchpad" : "Friend Lounge"}
               </h3>
-              <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                isOperator ? "bg-primary/15 text-primary border-primary/30" : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-              }`}>
-                PUBLIC BROADCAST
-              </span>
             </div>
             <p className="text-xs text-muted-foreground">
               {isOperator ? "Global visitor guestbook stream, Zanophy audio deck, and community scratchpad." : "Off-duty setup, Zanophy soundtrack, and live guestbook."}

@@ -86,9 +86,6 @@ export const BentoGrid = ({
   const displayBio = isRedacted
     ? "[RESTRICTED PROFILE: Identity & engineering background locked behind Node 01. Unlock via Security Challenges or ZaneOS.]"
     : activeSpecs.bio;
-  const displayStatus = isRedacted
-    ? `LOCKED · LVL ${clearanceLevel}/3`
-    : activeSpecs.status;
   const displayLocation = isOperator && !clearance.hardwareUnlocked ? "Casablanca (Redacted)" : activeSpecs.location;
   const displayRig = isOperator && !clearance.hardwareUnlocked ? "Linux x86_64 (Locked)" : activeSpecs.os;
   const displayStats = isRedacted
@@ -117,18 +114,6 @@ export const BentoGrid = ({
               <p className="font-mono text-[11px] sm:text-xs text-primary/90 font-semibold shrink-0">
                 {isOperator ? "$ whoami" : "HOMIE LOUNGE"}
               </p>
-              <div className={`inline-flex max-w-[72%] items-center gap-1.5 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md text-[9px] sm:text-[11px] font-mono border ${
-                isRedacted
-                  ? "bg-red-500/10 border-red-500/30 text-red-400"
-                  : isOperator
-                  ? "bg-primary/10 border-primary/25 text-primary"
-                  : "bg-emerald-500/10 border-emerald-500/25 text-emerald-400"
-              }`}>
-                <span className={`inline-flex rounded-full w-1.5 h-1.5 shrink-0 ${
-                  isRedacted ? "bg-red-500" : isOperator ? "bg-primary" : "bg-emerald-400"
-                }`} />
-                <span className="truncate">{displayStatus}</span>
-              </div>
             </div>
 
             <h1
@@ -366,9 +351,6 @@ export const BentoGrid = ({
               <div className="flex items-center justify-between text-xs text-muted-foreground mb-3">
                 <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-emerald-400">
                   <Music className="w-4 h-4" /> Live Beats
-                </span>
-                <span className="text-[10px] text-emerald-300 font-bold bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded">
-                  {isPlaying ? "NOW PLAYING" : "READY TO VIBE"}
                 </span>
               </div>
               <div className="bg-black/50 border border-white/[0.06] rounded-lg p-3 space-y-1">

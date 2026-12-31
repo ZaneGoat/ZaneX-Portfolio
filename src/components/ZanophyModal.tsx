@@ -209,11 +209,6 @@ export const ZanophyModal: React.FC = () => {
                   <span>{MOODS[mood].name.toUpperCase()}</span>
                 </button>
 
-                <span className="text-[11px] text-emerald-400/80 font-mono hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-emerald-500/20 bg-emerald-500/5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>AUTORELOAD ACTIVE</span>
-                </span>
-
                 <button
                   type="button"
                   onClick={resetToDefaultPlaylist}

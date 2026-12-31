@@ -61,6 +61,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Web", "Interactive", "External"],
     badge: "LIVE",
     icon: Gauge,
+    image: "/games/rally-bench.jpg",
   },
   {
     id: "fancy-pants-adventure",
@@ -73,6 +74,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Flash Classic", "Platformer", "External"],
     badge: "OLD BUT GOLD",
     icon: Zap,
+    image: "/games/fancy-pants-adventure.jpg",
   },
   {
     id: "raft-wars",
@@ -85,6 +87,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Flash Classic", "Artillery", "External"],
     badge: "OLD BUT GOLD",
     icon: Anchor,
+    image: "/games/raft-wars.jpg",
   },
   {
     id: "happy-wheels",
@@ -134,8 +137,6 @@ const ArcadeStore = () => {
     });
   }, [query, activeCategory]);
 
-  const liveCount = STORE_GAMES.filter((g) => Boolean(g.url)).length;
-
   return (
     <div className="min-h-screen relative overflow-x-hidden bg-background text-foreground font-sans selection:bg-primary selection:text-background">
       <MatrixRain />
@@ -164,12 +165,7 @@ const ArcadeStore = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end font-mono text-[11px]">
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary/25 bg-black/50 px-2.5 py-1 text-primary/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-              <span>{String(liveCount).padStart(2, "0")} LIVE</span>
-            </span>
-          </div>
+          <div aria-hidden="true" />
         </div>
       </header>
 
