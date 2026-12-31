@@ -1,11 +1,52 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { sound } from "@/lib/sound";
+import { OwlAsciiOverlay } from "@/components/OwlAsciiOverlay";
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smoothstep = (e0: number, e1: number, x: number) => {
   const t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
   return t * t * (3.0 - 2.0 * t);
+};
+
+// Extra room above and below the eye so the lashes are not cut off
+const LASH_PAD = 10;
+
+// Fine curled lashes drawn over the eye, matching the lid maths in the shader
+const drawLashes = (
+  ctx: CanvasRenderingContext2D, w: number, h: number, open: number, lookY: number,
+) => {
+  ctx.clearRect(0, 0, w, h + LASH_PAD * 2);
+  const S = Math.min(w * 0.46, h * 1.08);
+  const unit = h / 38;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#c9ffe6";
+
+  const lash = (x0: number, side: number, len: number, lean: number, alpha: number) => {
+    const arch = Math.pow(1 - (x0 / 1.05) ** 2, 0.84);
+    const x = w / 2 + x0 * S;
+    const y = LASH_PAD + h / 2 + (side * 0.42 - lookY * 0.045) * arch * open * S;
+    // Upper lashes sweep down as the eye closes
+    const dir = side < 0 ? mix(0.8, -1, open) : 1;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + lean * len * 0.4, y + dir * len * 0.4, x + lean * len, y + dir * len * 0.8);
+    ctx.stroke();
+  };
+
+  ctx.lineWidth = 0.7;
+  for (let i = 0; i < 30; i++) {
+    const x0 = -0.9 + (1.84 * i) / 29;
+    const outer = (x0 + 1) / 2;
+    const len = (4 + 7 * outer) * unit * (i % 2 ? 0.75 : 1);
+    lash(x0, -1, len, x0 * 0.8 + 0.2, 0.9);
+  }
+  ctx.lineWidth = 0.5;
+  for (let i = 0; i < 12; i++) {
+    const x0 = -0.55 + (1.35 * i) / 11;
+    lash(x0, 1, (i % 2 ? 2.5 : 3.5) * unit, x0 * 0.8, 0.55);
+  }
 };
 
 interface MatrixWatchingEyeProps {
@@ -191,6 +232,21 @@ void main() {
 export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className = "" }) => {
   const podRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // 11 quick clicks on the eye wake the owl
+  const [owlOpen, setOwlOpen] = useState(false);
+  const clicksRef = useRef({ count: 0, last: 0 });
+  const closeOwl = useCallback(() => setOwlOpen(false), []);
+  const countClick = () => {
+    const now = Date.now();
+    const c = clicksRef.current;
+    c.count = now - c.last < 2000 ? c.count + 1 : 1;
+    c.last = now;
+    if (c.count === 11) {
+      c.count = 0;
+      setOwlOpen(true);
+    }
+  };
+  const lashRef = useRef<HTMLCanvasElement | null>(null);
   const [blinkFlash, setBlinkFlash] = useState(false);
   const [locked, setLocked] = useState(false);
   const lockedRef = useRef(false);
@@ -304,6 +360,15 @@ export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className 
       canvas.style.width = `${cssW}px`;
       canvas.style.height = `${cssH}px`;
 
+      const lashes = lashRef.current;
+      if (lashes) {
+        lashes.width = renderW;
+        lashes.height = Math.round((cssH + LASH_PAD * 2) * dpr);
+        lashes.style.width = `${cssW}px`;
+        lashes.style.height = `${cssH + LASH_PAD * 2}px`;
+        lashes.getContext("2d")?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
       gl.viewport(0, 0, renderW, renderH);
       gl.uniform2f(uResLoc, renderW, renderH);
     };
@@ -411,6 +476,8 @@ export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className 
       gl.uniform1f(uLockMixLoc, lockMix);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
+      const lashCtx = lashRef.current?.getContext("2d");
+      if (lashCtx) drawLashes(lashCtx, cssW, cssH, blinkOpen, lookV);
 
       // Telemetry update
       if (frameCount++ % 4 === 0) {
@@ -440,6 +507,7 @@ export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className 
 
   const handlePodClick = (e: React.MouseEvent) => {
     e.stopPropagation();
+    countClick();
     sound.playRadarPing();
     sound.haptic(25);
     const nowSec = (performance.now() - startMsRef.current) * 0.001;
@@ -504,7 +572,15 @@ export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className 
           <span className="text-primary/40">FOV·90</span>
         </div>
 
-        <canvas ref={canvasRef} className="block pointer-events-none" />
+        <div className="relative">
+          <canvas ref={canvasRef} className="block pointer-events-none" />
+          <canvas
+            ref={lashRef}
+            aria-hidden="true"
+            className="absolute left-0 pointer-events-none"
+            style={{ top: -LASH_PAD }}
+          />
+        </div>
 
         {/* Right telemetry column */}
         <div className="hidden 2xl:flex flex-col items-start gap-0.5 w-[36px] text-[8px] leading-none font-mono">
@@ -525,6 +601,7 @@ export const MatrixWatchingEye: React.FC<MatrixWatchingEyeProps> = ({ className 
           </span>
         </div>
       </div>
+      {owlOpen && <OwlAsciiOverlay onDone={closeOwl} />}
     </div>
   );
 };

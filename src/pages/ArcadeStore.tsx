@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Anchor,
   ArrowUpLeft,
@@ -9,14 +9,14 @@ import {
   Lock,
   Moon,
   Search,
-  Sparkles,
-  Store,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MatrixRain } from "@/components/MatrixRain";
 import { MatrixWatchingEye } from "@/components/MatrixWatchingEye";
+import { ArcadeIntro } from "@/components/ArcadeIntro";
+import { RouteFab } from "@/components/RouteFab";
 import { sound } from "@/lib/sound";
 
 type GameCategory = "All" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
@@ -29,7 +29,6 @@ interface StoreGame {
   description: string;
   url?: string;
   tags: string[];
-  badge: string;
   icon: LucideIcon;
   image?: string;
   featured?: boolean;
@@ -42,10 +41,9 @@ const STORE_GAMES: StoreGame[] = [
     studio: "madebygloria.com",
     category: "Atmospheric",
     description:
-      "Interactive night-time web experience. Launches directly into the full standalone world in a clean new tab.",
+      "A calm, atmospheric night-time world to wander around in.",
     url: "https://nights.madebygloria.com/",
     tags: ["WebGL", "Interactive", "External"],
-    badge: "FEATURED // LIVE",
     icon: Moon,
     image: "/games/nights-gloria.jpg",
     featured: true,
@@ -56,10 +54,9 @@ const STORE_GAMES: StoreGame[] = [
     studio: "matthewabides.xyz",
     category: "Arcade",
     description:
-      "Interactive rally bench web experience. Launches directly into the full standalone build in a clean new tab.",
+      "A rally driving experience you can jump into from the browser.",
     url: "https://rallybenchbymatthewabides.xyz",
     tags: ["Web", "Interactive", "External"],
-    badge: "LIVE",
     icon: Gauge,
     image: "/games/rally-bench.jpg",
   },
@@ -69,10 +66,9 @@ const STORE_GAMES: StoreGame[] = [
     studio: "Brad Borne // Poki",
     category: "Old But Gold",
     description:
-      "Classic hand-drawn Flash platformer. Run, slide, and wall-jump through World 1 in a clean new tab.",
+      "Hand-drawn Flash platformer. Run, slide and wall-jump through World 1.",
     url: "https://poki.com/en/g/fancy-pants-adventure",
     tags: ["Flash Classic", "Platformer", "External"],
-    badge: "OLD BUT GOLD",
     icon: Zap,
     image: "/games/fancy-pants-adventure.jpg",
   },
@@ -85,7 +81,6 @@ const STORE_GAMES: StoreGame[] = [
       "Turn-based Flash artillery classic. Defend your treasure from pirates and vikings from your raft.",
     url: "https://poki.com/en/g/raft-wars",
     tags: ["Flash Classic", "Artillery", "External"],
-    badge: "OLD BUT GOLD",
     icon: Anchor,
     image: "/games/raft-wars.jpg",
   },
@@ -98,7 +93,6 @@ const STORE_GAMES: StoreGame[] = [
       "Iconic ragdoll physics obstacle course game, ported to run natively in modern browsers.",
     url: "https://totaljerkface.com/happy_wheels.tjf",
     tags: ["Flash Classic", "Physics", "External"],
-    badge: "OLD BUT GOLD",
     icon: Flame,
     image: "/games/happy-wheels.jpg",
   },
@@ -108,18 +102,19 @@ const STORE_GAMES: StoreGame[] = [
     studio: "nekruha.online",
     category: "Arcade",
     description:
-      "Browser-based web game. Launches directly into the full standalone experience in a clean new tab.",
+      "A browser game. The site is in Russian.",
     url: "https://nekruha.online/ru/",
     tags: ["Web", "Interactive", "External"],
-    badge: "LIVE",
     icon: Crosshair,
     image: "/games/nekruha.jpg",
   },
 ];
 
-const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Old But Gold", "Upcoming"];
+const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Old But Gold"];
 
 const ArcadeStore = () => {
+  const [showIntro, setShowIntro] = useState(true);
+  const endIntro = useCallback(() => setShowIntro(false), []);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<GameCategory>("All");
 
@@ -139,6 +134,8 @@ const ArcadeStore = () => {
 
   return (
     <div className="min-h-screen relative overflow-x-hidden bg-background text-foreground font-sans selection:bg-primary selection:text-background">
+      {showIntro && <ArcadeIntro onDone={endIntro} />}
+      <RouteFab to="/portfolio" label="Portfolio" icon={ArrowUpLeft} />
       <MatrixRain />
       <div className="scanlines fixed inset-0 pointer-events-none z-10 opacity-30" />
 
@@ -169,39 +166,14 @@ const ArcadeStore = () => {
         </div>
       </header>
 
-      <main className="relative z-20 max-w-6xl mx-auto px-3.5 sm:px-6 py-8 sm:py-12 space-y-8">
-        {/* Storefront Hero */}
-        <section className="hud-card p-6 sm:p-8 border border-primary/25">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-primary">
-                <Store className="w-4 h-4" />
-                <span>ZaneX // Redirect Store</span>
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
-                Game Vault
-              </h1>
-              <p className="font-mono text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                Curated external web games and interactive worlds. Select any live title to launch directly on its host site.
-              </p>
-            </div>
-
-            {/* Search Input */}
-            <div className="relative w-full lg:w-72 shrink-0">
-              <Search className="w-4 h-4 text-primary/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Filter games or tags..."
-                aria-label="Filter games"
-                className="w-full rounded-lg border border-primary/25 bg-black/60 pl-9 pr-3 py-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
-              />
-            </div>
-          </div>
-
+      <main className="relative z-20 max-w-6xl mx-auto px-3.5 sm:px-6 pt-6 pb-24 space-y-6">
+        <section className="space-y-4">
+          <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
+            Game Vault
+          </h1>
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Category Filter Pills */}
-          <div className="mt-6 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {CATEGORIES.map((category) => {
               const active = activeCategory === category;
               return (
@@ -222,6 +194,19 @@ const ArcadeStore = () => {
                 </button>
               );
             })}
+          </div>
+            {/* Search Input */}
+            <div className="relative w-full lg:w-72 shrink-0">
+              <Search className="w-4 h-4 text-primary/70 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter games or tags..."
+                aria-label="Filter games"
+                className="w-full rounded-lg border border-primary/25 bg-black/60 pl-9 pr-3 py-2.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
+              />
+            </div>
           </div>
         </section>
 
@@ -244,7 +229,7 @@ const ArcadeStore = () => {
                   className={`hud-card p-5 sm:p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5 ${
                     game.featured
                       ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
-                      : "border border-white/10 opacity-85"
+                      : "border border-white/10"
                   }`}
                 >
                   <div className="space-y-4">
@@ -256,8 +241,8 @@ const ArcadeStore = () => {
                             : "bg-white/5 border-white/15 text-muted-foreground"
                         }`}
                       >
-                        {isLive ? <Sparkles className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
-                        {game.badge}
+                        {!isLive && <Lock className="w-3 h-3" />}
+                        {game.featured ? "Featured" : game.category}
                       </span>
                       <span className="font-mono text-[11px] text-muted-foreground truncate">
                         {game.studio}

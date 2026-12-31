@@ -104,7 +104,7 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
 
       let fontSize = 12;
       if (width < 640) {
-        fontSize = 10;
+        fontSize = 8;
       } else if (width < 1024) {
         fontSize = 12;
       } else {
@@ -163,6 +163,64 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
     const eyeOut = { r: 0, g: 0, b: 0, lum: 0 };
     const spaceOut = { r: 0, g: 0, b: 0, lum: 0 };
 
+    // Fine wispy lashes: many thin curved strands drawn with tiny / | \ characters,
+    // longest towards the outer (right) corner.
+    const drawLashes = (open: number, zoom: number, alpha: number) => {
+      if (alpha <= 0.01) return;
+      const unit = 1 / (uCoords[1] - uCoords[0]) * cellW;
+      const scale = unit * zoom;
+      const size = Math.max(5, scale / 55);
+      const noise = (n: number) => {
+        const x = Math.sin(n * 91.7) * 43758.5453;
+        return x - Math.floor(x);
+      };
+      ctx.save();
+      ctx.font = `bold ${size}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      const strand = (seed: number, x0: number, side: number, len: number, lean: number) => {
+        const nx0 = x0 / 1.05;
+        const y0 = side * 0.38 * Math.pow(Math.max(0, 1 - nx0 * nx0), 0.85) * open;
+        // Upper lashes curl upward; they sweep down as the eye closes
+        const dir = side < 0 ? mix(0.8, -1, open) : 1;
+        const cx = x0 + lean * len * 0.45;
+        const cy = y0 + dir * len * 0.25;
+        const ex = x0 + lean * len;
+        const ey = y0 + dir * len * (side < 0 ? 0.85 : 0.6);
+        const steps = Math.ceil((len * scale) / (size * 0.42));
+        for (let j = 0; j <= steps; j++) {
+          const k = j / steps;
+          const i = 1 - k;
+          const x = i * i * x0 + 2 * i * k * cx + k * k * ex;
+          const y = i * i * y0 + 2 * i * k * cy + k * k * ey;
+          const sx = width / 2 + x * scale;
+          const sy = height / 2 + y * scale;
+          if (sx < 0 || sx > width || sy < 0 || sy > height) continue;
+          const tx = i * (cx - x0) + k * (ex - cx);
+          const ty = i * (cy - y0) + k * (ey - cy);
+          const slope = Math.atan2(ty, tx);
+          const c = Math.abs(Math.cos(slope));
+          const ch = c < 0.38 ? "|" : c > 0.92 ? "-" : tx * ty < 0 ? "/" : "\\";
+          ctx.globalAlpha = alpha * (1 - 0.65 * k) * (0.7 + 0.3 * noise(seed));
+          ctx.fillText(ch, sx, sy);
+        }
+      };
+
+      ctx.fillStyle = "#f1e4e2";
+      for (let n = 0; n < 90; n++) {
+        const x0 = -0.93 + (1.88 * n) / 89 + (noise(n) - 0.5) * 0.03;
+        const outer = (x0 + 1) / 2;
+        const len = (0.1 + 0.3 * Math.pow(outer, 0.8)) * (0.65 + 0.55 * noise(n + 7));
+        strand(n, x0, -1, len, x0 * 0.75 + 0.2 + (noise(n + 3) - 0.5) * 0.5);
+      }
+      for (let n = 0; n < 34; n++) {
+        const x0 = -0.6 + (1.5 * n) / 33 + (noise(n + 200) - 0.5) * 0.04;
+        strand(n + 200, x0, 1, 0.05 + 0.07 * noise(n + 9), x0 * 0.8 + (noise(n + 11) - 0.5) * 0.6);
+      }
+      ctx.restore();
+    };
+
     const evaluateEye = (u: number, v: number, t: number, blinkOpen: number) => {
       // Fast early rejection: eye aperture + lashes span [-1.05, 1.05] in U and [-0.42, 0.42] in V
       const absU = Math.abs(u);
@@ -203,15 +261,15 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
         const specDist = Math.hypot(eu + 0.08, ev + 0.07);
         const spec2Dist = Math.hypot(eu - 0.07, ev - 0.06);
         const spec =
-          Math.exp(-specDist * specDist * 1200.0) +
-          0.38 * Math.exp(-spec2Dist * spec2Dist * 1500.0);
+          Math.exp(-specDist * specDist * 450.0) +
+          0.38 * Math.exp(-spec2Dist * spec2Dist * 700.0);
 
         if (r < 0.13) {
           // Pupil: deep velvet black with smooth green-tinted anti-aliased edge
           const pupilEdge = smoothstep(0.11, 0.13, r);
-          let rr = mix(4, 8, pupilEdge);
-          let gg = mix(6, 46, pupilEdge);
-          let bb = mix(6, 28, pupilEdge);
+          let rr = mix(4, 60, pupilEdge);
+          let gg = mix(6, 8, pupilEdge);
+          let bb = mix(6, 18, pupilEdge);
           let lum = mix(0.02, 0.16, pupilEdge);
 
           if (spec > 0.08) {
@@ -239,9 +297,9 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
 
           const tone = clamp(fibers * 0.65 + collarette * 0.45, 0.0, 1.0) * limbal;
 
-          let rr = mix(12, 96, tone) * (0.42 + 0.58 * limbal);
-          let gg = mix(185, 255, tone) * (0.42 + 0.58 * limbal);
-          let bb = mix(105, 170, tone) * (0.42 + 0.58 * limbal);
+          let rr = mix(185, 255, tone) * (0.42 + 0.58 * limbal);
+          let gg = mix(20, 107, tone) * (0.42 + 0.58 * limbal);
+          let bb = mix(55, 139, tone) * (0.42 + 0.58 * limbal);
 
           rr *= 0.45 + 0.55 * lidShadow;
           gg *= 0.45 + 0.55 * lidShadow;
@@ -273,14 +331,14 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
           const caruncle = smoothstep(-1.0, -0.65, u);
           const shade = sphereZ * (0.40 + 0.60 * lidShadow) * (0.75 + 0.25 * limbusAO);
 
-          let rr = 208 * shade;
-          let gg = 232 * shade;
-          let bb = 222 * shade;
+          let rr = 232 * shade;
+          let gg = 212 * shade;
+          let bb = 216 * shade;
 
           const cornerTint = (1.0 - caruncle) * 0.30 + smoothstep(0.65, 1.0, Math.abs(u)) * 0.20;
-          rr = mix(rr, 90, cornerTint);
-          gg = mix(gg, 175, cornerTint);
-          bb = mix(bb, 140, cornerTint);
+          rr = mix(rr, 190, cornerTint);
+          gg = mix(gg, 80, cornerTint);
+          bb = mix(bb, 105, cornerTint);
 
           const lum = clamp(shade * 0.88, 0.08, 0.92);
           eyeOut.r = rr;
@@ -291,13 +349,13 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
         }
       }
 
-      // Outside aperture: Only sleek lash rim along eyelid margins
+      // Lid rim
       const dLid = Math.min(Math.abs(v - upperLid), Math.abs(v - lowerLid));
-      if (dLid < 0.035) {
+      if (absU < 1.05 && dLid < 0.035) {
         const lashStrength = (1.0 - dLid / 0.035) * (1.0 - Math.abs(nx) * 0.45);
-        eyeOut.r = mix(8, 20, lashStrength);
-        eyeOut.g = mix(12, 48, lashStrength);
-        eyeOut.b = mix(10, 32, lashStrength);
+        eyeOut.r = mix(12, 70, lashStrength);
+        eyeOut.g = mix(8, 14, lashStrength);
+        eyeOut.b = mix(10, 26, lashStrength);
         eyeOut.lum = lashStrength * 0.18;
         return;
       }
@@ -372,7 +430,7 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       }
 
       const beat = 1.0 + 0.08 * Math.sin(t * 6.0);
-      const heartScale = 0.44 * beat;
+      const heartScale = (width < 768 ? 0.64 : 0.44) * beat;
       const hx = su / heartScale;
       const hy = -sv / heartScale + 0.12;
 
@@ -466,7 +524,7 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       if (t > 3.2) {
         const zNorm = clamp((t - 3.2) / (7.5 - 3.2), 0.0, 1.0);
         zoom = mix(1.0, 14.0, easeInOutExpo(zNorm));
-        spaceMix = smoothstep(0.12, 0.62, zNorm);
+        spaceMix = smoothstep(0.4, 0.56, zNorm);
       }
 
       // Phase 3 progress (7.5s -> 9.5s)
@@ -558,6 +616,8 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
         flushBatch();
       }
 
+      drawLashes(blinkOpen, zoom, (1 - spaceMix) * (1 - p3Progress));
+
       if (t >= 9.45) {
         finishIntro();
         return;
@@ -585,6 +645,13 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       aria-label="Procedural ASCII Art Intro Animation"
     >
       <canvas ref={canvasRef} className="block w-full h-full select-none" />
+      <button
+        type="button"
+        onClick={finishIntro}
+        className="absolute bottom-6 right-6 rounded-full border border-white/30 bg-black/60 px-5 py-2 font-mono text-xs font-bold text-white hover:bg-white/15"
+      >
+        Skip
+      </button>
     </div>
   );
 };

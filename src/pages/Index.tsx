@@ -6,9 +6,11 @@ import { useUniverseTheme } from "@/context/ThemeContext";
 import { MatrixRain } from "@/components/MatrixRain";
 import { FloatingParticles } from "@/components/FloatingParticles";
 import { ExistenceAsciiCanvas } from "@/components/ExistenceAsciiCanvas";
-import { ExistenceWorld } from "@/components/ExistenceWorld";
+import { LanternWorld } from "@/components/LanternWorld";
 import { EasterEggs } from "@/components/EasterEggs";
 import { Navigation } from "@/components/Navigation";
+import { Gamepad2 } from "lucide-react";
+import { RouteFab } from "@/components/RouteFab";
 import { CyberdeckFAB } from "@/components/CyberdeckFAB";
 import { BentoGrid } from "@/components/BentoGrid";
 import { AsciiIntroOverlay } from "@/components/AsciiIntroOverlay";
@@ -123,6 +125,7 @@ const Index = () => {
         onOpenCtf={openCtf}
         onReplayIntro={replayIntro}
       />
+      <RouteFab to="/arcade" label="Arcade" icon={Gamepad2} className="bottom-20 sm:bottom-[5.5rem]" />
       <CyberdeckFAB
         onOpenTerminal={openTerminal}
         onOpenBreach={openBreach}
@@ -137,16 +140,7 @@ const Index = () => {
       <main className={isExistence ? "relative z-10 pt-20 sm:pt-28" : "relative z-10 pt-20 sm:pt-24"}>
         {isExistence ? (
           /* ASCII universe: a completely different, game-style layout */
-          <ExistenceWorld
-            inputEnabled={open === null && !introOpen}
-            onOpenTerminal={openTerminal}
-            onOpenBreach={openBreach}
-            onOpenCelestial={openCelestial}
-            onOpenCsi={openCsi}
-            onOpenCtf={openCtf}
-            onOpenMegaCenter={openMegaCenter}
-            onOpenInfiltration={openInfiltration}
-          />
+          <LanternWorld onOpenTerminal={openTerminal} />
         ) : (
           <>
             <BentoGrid
