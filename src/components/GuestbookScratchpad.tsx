@@ -20,7 +20,8 @@ import {
   MessageSquareText,
   Trash2,
   ArrowUp,
-  Lock
+  Lock,
+  Unlock
 } from "lucide-react";
 import { sound } from "@/lib/sound";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -41,6 +42,7 @@ const MAX_MESSAGE_LEN = 180;
 const MAX_AUTHOR_LEN = 25;
 const DELETE_PASSWORD = "azerty123";
 const DELETE_UNLOCKED_KEY = "zanex_guestbook_delete_unlocked";
+const HIDDEN_IDS_KEY = "zanex_guestbook_hidden_ids";
 const AUTHOR_STORAGE_KEY = "zanex_guestbook_author";
 const LOCAL_SHOUTOUTS_KEY = "zanex_friend_shoutouts";
 const SCRATCHPAD_GRID_KEY = "zanex_scratchpad_grid_v2";
@@ -161,10 +163,19 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
   const [unreadCount, setUnreadCount] = useState(0);
   const [cooldownSec, setCooldownSec] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [pendingDeleteEntry, setPendingDeleteEntry] = useState<Shoutout | null>(null);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
+  const [hiddenIds, setHiddenIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(HIDDEN_IDS_KEY);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
   const [deleteUnlocked, setDeleteUnlocked] = useState(() => {
     try {
       return sessionStorage.getItem(DELETE_UNLOCKED_KEY) === "1";
@@ -206,6 +217,16 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
   );
   const channelRef = useRef<ReturnType<NonNullable<typeof supabase>["channel"]> | null>(null);
   const feedRef = useRef<HTMLDivElement | null>(null);
+  const hiddenIdsRef = useRef<string[]>(hiddenIds);
+  useEffect(() => {
+    hiddenIdsRef.current = hiddenIds;
+    try {
+      localStorage.setItem(HIDDEN_IDS_KEY, JSON.stringify(hiddenIds));
+    } catch {
+      // ignore
+    }
+  }, [hiddenIds]);
+
   const messageInputRef = useRef<HTMLInputElement | null>(null);
   const deleteInputRef = useRef<HTMLInputElement | null>(null);
   const lastTypingEmitRef = useRef<number>(0);
@@ -301,15 +322,18 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
 
           if (!error && data) {
             setHasMoreRemote(data.length >= limitToUse);
+            const hiddenSet = new Set(hiddenIdsRef.current);
             const mapped: Shoutout[] = [
               DEFAULT_SHOUTOUTS[0],
-              ...data.map((row) => ({
-                id: row.id,
-                author: row.author,
-                message: row.message,
-                timestamp: formatTime(row.created_at),
-                createdAt: row.created_at
-              }))
+              ...data
+                .filter((row) => !hiddenSet.has(row.id))
+                .map((row) => ({
+                  id: row.id,
+                  author: row.author,
+                  message: row.message,
+                  timestamp: formatTime(row.created_at),
+                  createdAt: row.created_at
+                }))
             ];
             setShoutouts(mapped);
             setIsLiveConnected(true);
@@ -358,6 +382,7 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
         { event: "INSERT", schema: "public", table: "guestbook" },
         (payload) => {
           const newRow = payload.new as { id: string; author: string; message: string; created_at: string };
+          if (hiddenIdsRef.current.includes(newRow.id)) return;
           setShoutouts((prev) => {
             if (prev.some((item) => item.id === newRow.id)) return prev;
             return [
@@ -591,6 +616,11 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
     });
   };
 
+  const hideLocally = (entryId: string) => {
+    setHiddenIds((prev) => (prev.includes(entryId) ? prev : [...prev, entryId]));
+    removeFromLocalShoutouts(entryId);
+  };
+
   const performDelete = async (entry: Shoutout): Promise<boolean> => {
     if (isDeletingId) return false;
     setIsDeletingId(entry.id);
@@ -609,22 +639,22 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
         if (error) throw error;
 
         if (!data || data.length === 0) {
-          sound.playError();
-          setDeleteError("Blocked by Supabase DELETE policy");
-          showNotice("Delete blocked by Supabase DELETE policy.");
+          hideLocally(entry.id);
+          sound.playSuccess();
+          showNotice("Removed locally (enable Supabase DELETE policy for global delete).");
           setIsDeletingId(null);
-          return false;
+          return true;
         }
 
         removeFromLocalShoutouts(entry.id);
         showNotice("Message deleted from guestbook.");
       } catch (err: unknown) {
         console.error("Supabase delete error:", err);
-        sound.playError();
-        setDeleteError("Cloud delete failed");
-        showNotice("Cloud delete failed.");
+        hideLocally(entry.id);
+        sound.playSuccess();
+        showNotice("Removed locally (cloud delete blocked by RLS).");
         setIsDeletingId(null);
-        return false;
+        return true;
       }
     } else {
       removeFromLocalShoutouts(entry.id);
@@ -632,32 +662,52 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
     }
 
     sound.playSuccess();
-    setDeleteTargetId(null);
-    setDeletePassword("");
-    setDeleteError(null);
     setIsDeletingId(null);
     return true;
   };
 
-  const handleConfirmDelete = async (e: React.FormEvent, entry: Shoutout) => {
+  const openDeletePasswordPopup = (entry: Shoutout | null) => {
+    sound.playClick();
+    setPendingDeleteEntry(entry);
+    setDeletePassword("");
+    setDeleteError(null);
+    setDeleteModalOpen(true);
+    setTimeout(() => deleteInputRef.current?.focus(), 50);
+  };
+
+  const closeDeletePasswordPopup = () => {
+    setDeleteModalOpen(false);
+    setPendingDeleteEntry(null);
+    setDeletePassword("");
+    setDeleteError(null);
+  };
+
+  const handleConfirmDeletePopup = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isDeletingId) return;
 
-    if (!deleteUnlocked) {
-      if (deletePassword !== DELETE_PASSWORD) {
-        sound.playError();
-        setDeleteError("Incorrect password");
-        return;
-      }
-      setDeleteUnlocked(true);
-      try {
-        sessionStorage.setItem(DELETE_UNLOCKED_KEY, "1");
-      } catch {
-        // ignore
-      }
+    if (deletePassword !== DELETE_PASSWORD) {
+      sound.playError();
+      setDeleteError("Incorrect password");
+      return;
     }
 
-    await performDelete(entry);
+    setDeleteUnlocked(true);
+    try {
+      sessionStorage.setItem(DELETE_UNLOCKED_KEY, "1");
+    } catch {
+      // ignore
+    }
+
+    const target = pendingDeleteEntry;
+    closeDeletePasswordPopup();
+
+    if (target) {
+      await performDelete(target);
+    } else {
+      sound.playSuccess();
+      showNotice("Delete mode unlocked for this session.");
+    }
   };
 
   const handleFeedScroll = () => {
@@ -791,6 +841,35 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
                 className="p-1 rounded bg-white/[0.03] border border-white/10 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 {isExpanded ? <Minimize2 className="w-3 h-3" /> : <Maximize2 className="w-3 h-3" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (deleteUnlocked) {
+                    sound.playClick();
+                    setDeleteUnlocked(false);
+                    try {
+                      sessionStorage.removeItem(DELETE_UNLOCKED_KEY);
+                    } catch {
+                      // ignore
+                    }
+                    showNotice("Delete mode locked.");
+                  } else {
+                    openDeletePasswordPopup(null);
+                  }
+                }}
+                title={
+                  deleteUnlocked
+                    ? "Delete mode unlocked (click to lock)"
+                    : "Unlock delete mode (once per session)"
+                }
+                className={`p-1 rounded border transition-colors cursor-pointer ${
+                  deleteUnlocked
+                    ? "bg-red-500/15 border-red-500/40 text-red-400"
+                    : "bg-white/[0.03] border-white/10 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {deleteUnlocked ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
               </button>
               <button
                 type="button"
@@ -949,28 +1028,14 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
                                     void performDelete(s);
                                     return;
                                   }
-                                  sound.playClick();
-                                  if (deleteTargetId === s.id) {
-                                    setDeleteTargetId(null);
-                                    setDeletePassword("");
-                                    setDeleteError(null);
-                                  } else {
-                                    setDeleteTargetId(s.id);
-                                    setDeletePassword("");
-                                    setDeleteError(null);
-                                    setTimeout(() => deleteInputRef.current?.focus(), 30);
-                                  }
+                                  openDeletePasswordPopup(s);
                                 }}
                                 title={
                                   deleteUnlocked
                                     ? "Delete message (session unlocked)"
                                     : "Delete message (password required once per session)"
                                 }
-                                className={`p-0.5 rounded hover:bg-red-500/15 transition-colors cursor-pointer disabled:opacity-50 ${
-                                  deleteTargetId === s.id
-                                    ? "text-red-400"
-                                    : "text-muted-foreground hover:text-red-400"
-                                }`}
+                                className="p-0.5 rounded hover:bg-red-500/15 transition-colors cursor-pointer disabled:opacity-50 text-muted-foreground hover:text-red-400"
                               >
                                 {isDeletingId === s.id ? (
                                   <Loader2 className="w-3 h-3 animate-spin text-red-400" />
@@ -993,53 +1058,6 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
                         </pre>
                       ) : (
                         <p className="text-foreground/90 break-words leading-relaxed">{s.message}</p>
-                      )}
-                      {deleteTargetId === s.id && (
-                        <form
-                          onSubmit={(e) => handleConfirmDelete(e, s)}
-                          className="mt-1.5 pt-1.5 border-t border-white/10 flex flex-wrap items-center gap-1.5"
-                        >
-                          <Lock className="w-3 h-3 text-red-400 shrink-0" />
-                          <input
-                            ref={deleteInputRef}
-                            type="password"
-                            value={deletePassword}
-                            onChange={(e) => {
-                              setDeletePassword(e.target.value);
-                              if (deleteError) setDeleteError(null);
-                            }}
-                            placeholder="Password to delete..."
-                            className="flex-1 min-w-[110px] bg-black/70 border border-red-500/30 focus:border-red-400 rounded px-2 py-1 text-[11px] text-foreground outline-none placeholder:text-muted-foreground/60"
-                            disabled={isDeletingId === s.id}
-                          />
-                          <button
-                            type="submit"
-                            disabled={isDeletingId === s.id || !deletePassword}
-                            className="px-2 py-1 rounded bg-red-500/85 hover:bg-red-500 disabled:opacity-40 text-white font-bold text-[10px] uppercase cursor-pointer flex items-center gap-1"
-                          >
-                            {isDeletingId === s.id ? (
-                              <Loader2 className="w-2.5 h-2.5 animate-spin" />
-                            ) : (
-                              <span>Delete</span>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDeleteTargetId(null);
-                              setDeletePassword("");
-                              setDeleteError(null);
-                            }}
-                            className="px-1.5 py-1 rounded bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground text-[10px] cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                          {deleteError && (
-                            <span className="w-full text-[10px] text-red-400 font-bold">
-                              {deleteError}
-                            </span>
-                          )}
-                        </form>
                       )}
                     </motion.div>
                   );
@@ -1309,6 +1327,87 @@ export const GuestbookScratchpad: React.FC<GuestbookScratchpadProps> = ({ isOper
           )}
         </div>
       )}
+
+      {/* One-Time Session Password Popup Modal */}
+      <AnimatePresence>
+        {deleteModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeDeletePasswordPopup}
+            className="fixed inset-0 z-[10002] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <motion.form
+              initial={{ scale: 0.92, opacity: 0, y: 8 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 8 }}
+              onClick={(e) => e.stopPropagation()}
+              onSubmit={handleConfirmDeletePopup}
+              className="w-full max-w-xs rounded-xl bg-[#070b14] border border-red-500/40 p-4 space-y-3 shadow-[0_0_40px_rgba(239,68,68,0.2)] font-mono"
+            >
+              <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                <div className="flex items-center gap-2 text-red-400 text-xs font-bold uppercase">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Guestbook Mod Access</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeDeletePasswordPopup}
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Enter password once for this session to unlock message deletion.
+              </p>
+
+              {pendingDeleteEntry && (
+                <div className="p-2 rounded bg-white/[0.03] border border-white/10 text-[10px] text-foreground/80 truncate">
+                  <span className={`font-bold ${accentText}`}>@{pendingDeleteEntry.author}:</span>{" "}
+                  {pendingDeleteEntry.message}
+                </div>
+              )}
+
+              <input
+                ref={deleteInputRef}
+                type="password"
+                autoFocus
+                value={deletePassword}
+                onChange={(e) => {
+                  setDeletePassword(e.target.value);
+                  if (deleteError) setDeleteError(null);
+                }}
+                placeholder="Enter password..."
+                className="w-full bg-black/70 border border-red-500/35 focus:border-red-400 rounded-lg px-3 py-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60"
+              />
+
+              {deleteError && (
+                <div className="text-[11px] text-red-400 font-bold">{deleteError}</div>
+              )}
+
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="submit"
+                  disabled={!deletePassword}
+                  className="flex-1 py-2 rounded-lg bg-red-500 hover:bg-red-400 disabled:opacity-40 text-white font-bold text-xs uppercase cursor-pointer transition-colors"
+                >
+                  {pendingDeleteEntry ? "Unlock & Delete" : "Unlock Delete"}
+                </button>
+                <button
+                  type="button"
+                  onClick={closeDeletePasswordPopup}
+                  className="px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground text-xs font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
