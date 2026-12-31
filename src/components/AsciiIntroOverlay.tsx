@@ -207,11 +207,11 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
           0.38 * Math.exp(-spec2Dist * spec2Dist * 1500.0);
 
         if (r < 0.13) {
-          // Pupil: deep velvet black with smooth anti-aliased edge
+          // Pupil: deep velvet black with smooth green-tinted anti-aliased edge
           const pupilEdge = smoothstep(0.11, 0.13, r);
-          let rr = mix(4, 42, pupilEdge);
-          let gg = mix(4, 25, pupilEdge);
-          let bb = mix(8, 16, pupilEdge);
+          let rr = mix(4, 8, pupilEdge);
+          let gg = mix(6, 46, pupilEdge);
+          let bb = mix(6, 28, pupilEdge);
           let lum = mix(0.02, 0.16, pupilEdge);
 
           if (spec > 0.08) {
@@ -228,7 +228,7 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
           eyeOut.lum = lum;
           return;
         } else if (r < 0.34) {
-          // Iris: glowing amber/gold and crimson fibers with dark limbal rim
+          // Iris: glowing Matrix emerald green fibers with dark limbal rim
           const nr = (r - 0.13) / (0.34 - 0.13);
           const fiberWave = Math.sin(angle * 26.0 + Math.sin(r * 32.0 + t * 0.7));
           const fiberWave2 = Math.cos(angle * 18.0 - Math.cos(r * 40.0));
@@ -239,9 +239,9 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
 
           const tone = clamp(fibers * 0.65 + collarette * 0.45, 0.0, 1.0) * limbal;
 
-          let rr = mix(205, 255, tone) * (0.42 + 0.58 * limbal);
-          let gg = mix(125, 185, tone) * (0.42 + 0.58 * limbal);
-          let bb = mix(55, 95, tone) * (0.42 + 0.58 * limbal);
+          let rr = mix(12, 96, tone) * (0.42 + 0.58 * limbal);
+          let gg = mix(185, 255, tone) * (0.42 + 0.58 * limbal);
+          let bb = mix(105, 170, tone) * (0.42 + 0.58 * limbal);
 
           rr *= 0.45 + 0.55 * lidShadow;
           gg *= 0.45 + 0.55 * lidShadow;
@@ -267,20 +267,20 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
           eyeOut.lum = lum;
           return;
         } else {
-          // Sclera: 3D spherical eyeball depth with corner pink caruncles
+          // Sclera: 3D spherical eyeball depth with subtle emerald corner shading
           const sphereZ = Math.sqrt(Math.max(0.05, 1.0 - (u * u * 0.65 + v * v * 2.2)));
           const limbusAO = smoothstep(0.34, 0.39, r);
           const caruncle = smoothstep(-1.0, -0.65, u);
           const shade = sphereZ * (0.40 + 0.60 * lidShadow) * (0.75 + 0.25 * limbusAO);
 
-          let rr = 220 * shade;
-          let gg = 220 * shade;
-          let bb = 236 * shade;
+          let rr = 208 * shade;
+          let gg = 232 * shade;
+          let bb = 222 * shade;
 
-          const cornerPink = (1.0 - caruncle) * 0.30 + smoothstep(0.65, 1.0, Math.abs(u)) * 0.20;
-          rr = mix(rr, 220, cornerPink);
-          gg = mix(gg, 135, cornerPink);
-          bb = mix(bb, 140, cornerPink);
+          const cornerTint = (1.0 - caruncle) * 0.30 + smoothstep(0.65, 1.0, Math.abs(u)) * 0.20;
+          rr = mix(rr, 90, cornerTint);
+          gg = mix(gg, 175, cornerTint);
+          bb = mix(bb, 140, cornerTint);
 
           const lum = clamp(shade * 0.88, 0.08, 0.92);
           eyeOut.r = rr;
@@ -295,9 +295,9 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       const dLid = Math.min(Math.abs(v - upperLid), Math.abs(v - lowerLid));
       if (dLid < 0.035) {
         const lashStrength = (1.0 - dLid / 0.035) * (1.0 - Math.abs(nx) * 0.45);
-        eyeOut.r = mix(12, 45, lashStrength);
-        eyeOut.g = mix(10, 25, lashStrength);
-        eyeOut.b = mix(14, 20, lashStrength);
+        eyeOut.r = mix(8, 20, lashStrength);
+        eyeOut.g = mix(12, 48, lashStrength);
+        eyeOut.b = mix(10, 32, lashStrength);
         eyeOut.lum = lashStrength * 0.18;
         return;
       }
