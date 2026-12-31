@@ -31,6 +31,7 @@ interface StoreGame {
   tags: string[];
   badge: string;
   icon: LucideIcon;
+  image?: string;
   featured?: boolean;
 }
 
@@ -46,6 +47,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["WebGL", "Interactive", "External"],
     badge: "FEATURED // LIVE",
     icon: Moon,
+    image: "/games/nights-gloria.jpg",
     featured: true,
   },
   {
@@ -95,6 +97,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Flash Classic", "Physics", "External"],
     badge: "OLD BUT GOLD",
     icon: Flame,
+    image: "/games/happy-wheels.jpg",
   },
   {
     id: "nekruha",
@@ -107,6 +110,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Web", "Interactive", "External"],
     badge: "LIVE",
     icon: Crosshair,
+    image: "/games/nekruha.jpg",
   },
 ];
 
@@ -265,9 +269,20 @@ const ArcadeStore = () => {
                     </div>
 
                     <div>
-                      <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_18px_rgba(0,255,157,0.12)]">
-                        <GameIcon className="h-6 w-6" />
-                      </div>
+                      {game.image ? (
+                        <div className="mb-4 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black/60">
+                          <img
+                            src={game.image}
+                            alt={`${game.title} cover`}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                        </div>
+                      ) : (
+                        <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_18px_rgba(0,255,157,0.12)]">
+                          <GameIcon className="h-6 w-6" />
+                        </div>
+                      )}
                       <h2 className="text-xl font-black uppercase tracking-tight text-foreground mb-2">
                         {game.title}
                       </h2>
