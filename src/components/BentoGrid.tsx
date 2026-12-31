@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import {
   Terminal, Cpu, ExternalLink, Zap, Clock, MapPin, Monitor, Play, Github, Keyboard, Code2, ArrowUpRight,
   Radio, ShieldAlert, Lock, Key, ChevronDown, ChevronUp, FolderGit2, Music, Pause,
-  SkipForward, Coffee, Sparkles, Mail
+  SkipForward, Coffee, Mail
 } from "lucide-react";
 import { CelestialZenLogo } from "@/components/CelestialZenLogo";
 import { systemSpecsByPersona } from "@/data/portfolio";
@@ -419,7 +419,7 @@ export const BentoGrid = ({
                 className="px-2.5 py-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 rounded-lg text-[11px] font-bold text-emerald-300 active:scale-95 transition-transform cursor-pointer"
                 title="Switch Vibe Mood"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <span>Mood</span>
               </button>
             </div>
           </motion.div>

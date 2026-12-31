@@ -318,10 +318,7 @@ section[id] {
  * MATRIX HUD // Cyber-Visor Hull & Oculus Pod Geometry
  * ========================================================================= */
 .visor-chamfer {
-  clip-path: polygon(
-    14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 10px),
-    calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 14px
-  );
+  border-radius: 16px;
 }
 .visor-hull-border {
   background: linear-gradient(
@@ -366,13 +363,10 @@ section[id] {
 }
 /* Center cradle that nests the Oculus pod under the visor */
 .visor-cradle {
-  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%);
+  border-radius: 12px;
 }
 .oculus-chamfer {
-  clip-path: polygon(
-    10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px),
-    calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px
-  );
+  border-radius: 12px;
 }
 @keyframes oculus-breathe {
   0%, 100% { opacity: 0.55; }

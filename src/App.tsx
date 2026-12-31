@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ArrowUpLeft } from "lucide-react";
-import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { PersonaProvider } from "./context/PersonaContext";
 import { MusicProvider } from "./context/MusicContext";
 import { OperatorClearanceProvider } from "./context/OperatorClearanceContext";
@@ -12,20 +11,6 @@ import AsciiArtStudio from "./pages/AsciiArtStudio";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ArcadeStore = lazy(() => import("./pages/ArcadeStore"));
 
-const PortfolioRoute = () => (
-  <>
-    <Link
-      to="/"
-      className="portfolio-gateway-return"
-      aria-label="Return to Zane's gateway"
-    >
-      <ArrowUpLeft aria-hidden="true" size={15} />
-      <span>Gateway</span>
-    </Link>
-    <Index />
-  </>
-);
-
 const App = () => (
   <ThemeProvider>
     <PersonaProvider>
@@ -35,7 +20,7 @@ const App = () => (
             <Suspense fallback={null}>
               <Routes>
                 <Route path="/" element={<Gateway />} />
-                <Route path="/portfolio" element={<PortfolioRoute />} />
+                <Route path="/portfolio" element={<Index />} />
                 <Route path="/arcade" element={<ArcadeStore />} />
                 <Route path="/ascii-art" element={<AsciiArtStudio />} />
                 <Route path="/game" element={<Navigate to="/portfolio" replace />} />

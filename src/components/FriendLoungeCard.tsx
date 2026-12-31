@@ -7,7 +7,6 @@ import {
   Music,
   Play,
   Pause,
-  Sparkles,
   MessageSquare,
   ExternalLink,
   Terminal
@@ -73,7 +72,6 @@ export const FriendLoungeCard: React.FC = () => {
             isOperator ? "hover:bg-primary/15 border-white/10 hover:border-primary/35 text-primary" : "hover:bg-emerald-500/15 border-white/10 hover:border-emerald-500/35 text-emerald-300"
           }`}
         >
-          <Sparkles className="w-3.5 h-3.5 text-primary" />
           <span>VIBE PULSE</span>
         </button>
       </div>

@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
+import { ArrowUpLeft,
   Terminal,
   Volume2,
   VolumeX,
@@ -252,6 +252,15 @@ export const Navigation = ({
               </button>
 
               <button
+                type="button"
+                onClick={() => navigate("/")}
+                className="p-1.5 sm:p-2 bg-black border border-white/40 text-white hover:bg-white hover:text-black cursor-pointer"
+                aria-label="Return to Zane's gateway"
+              >
+                <ArrowUpLeft aria-hidden="true" className="w-4 h-4" />
+              </button>
+
+              <button
                 onClick={() => {
                   sound.playBoot();
                   onOpenTerminal();
@@ -277,7 +286,7 @@ export const Navigation = ({
         transition={{ duration: 0.38, ease: "easeOut" }}
         className="fixed top-1 sm:top-2.5 inset-x-2 sm:inset-x-4 lg:inset-x-6 z-50 max-w-[1520px] 2xl:max-w-[1680px] mx-auto pointer-events-none font-mono"
       >
-        <div className="pointer-events-auto relative visor-chamfer visor-hull-border shadow-[0_16px_45px_rgba(0,0,0,0.88),0_0_24px_rgba(0,255,158,0.08)]">
+        <div className="pointer-events-auto relative visor-chamfer visor-hull-border p-px shadow-[0_16px_45px_rgba(0,0,0,0.88),0_0_24px_rgba(0,255,158,0.08)]">
           <div className="relative visor-chamfer visor-hull backdrop-blur-xl px-3 sm:px-6 xl:px-8 py-2 sm:py-2.5">
             {/* Top Scanning Visor Laser Beam */}
             <div
@@ -286,24 +295,6 @@ export const Navigation = ({
             >
               <div className="w-56 h-full visor-sweep" />
             </div>
-
-            {/* Chamfer Corner Tech Accents */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1 left-2.5 w-2 h-2 border-t border-l border-primary/70"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1 right-2.5 w-2 h-2 border-t border-r border-primary/70"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 left-2.5 w-2 h-2 border-b border-l border-primary/50"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-1 right-2.5 w-2 h-2 border-b border-r border-primary/50"
-            />
 
             {/* Bidirectional Scroll-Progress Laser Filaments Radiating Outward from Center Eye */}
             <div
@@ -448,6 +439,16 @@ export const Navigation = ({
                   <Code2 className="w-3.5 h-3.5 text-white shrink-0" />
                   <span className="sm:hidden">ASCII</span>
                   <span className="hidden sm:inline">EXISTENCE</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => { sound.playClick(); navigate("/"); }}
+                  className="relative z-20 pointer-events-auto px-2 sm:px-2.5 py-1.5 border border-primary/30 text-primary hover:bg-primary/15 rounded-lg text-[10px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer shrink-0"
+                  aria-label="Return to Zane's gateway"
+                >
+                  <ArrowUpLeft aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span className="hidden xl:inline">Gateway</span>
                 </button>
 
                 {/* Mobile / Tablet Visor Drawer Trigger */}
