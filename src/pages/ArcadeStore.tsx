@@ -5,7 +5,7 @@ import { MatrixRain } from "@/components/MatrixRain";
 import { MatrixWatchingEye } from "@/components/MatrixWatchingEye";
 import { sound } from "@/lib/sound";
 
-type GameCategory = "All" | "Atmospheric" | "Arcade" | "Upcoming";
+type GameCategory = "All" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
 
 interface StoreGame {
   id: string;
@@ -33,28 +33,63 @@ const STORE_GAMES: StoreGame[] = [
     featured: true,
   },
   {
-    id: "slot-02",
-    title: "Vault Slot 02",
-    studio: "Queued Release",
-    category: "Upcoming",
+    id: "rally-bench",
+    title: "Rally Bench",
+    studio: "matthewabides.xyz",
+    category: "Arcade",
     description:
-      "Reserved storefront slot for the next curated web game redirect. Add a URL in STORE_GAMES to activate.",
-    tags: ["Pending", "Curated"],
-    badge: "STANDBY",
+      "Interactive rally bench web experience. Launches directly into the full standalone build in a clean new tab.",
+    url: "https://rallybenchbymatthewabides.xyz",
+    tags: ["Web", "Interactive", "External"],
+    badge: "LIVE",
   },
   {
-    id: "slot-03",
-    title: "Vault Slot 03",
-    studio: "Queued Release",
-    category: "Upcoming",
+    id: "fancy-pants-adventure",
+    title: "The Fancy Pants Adventure",
+    studio: "Brad Borne // Poki",
+    category: "Old But Gold",
     description:
-      "Reserved storefront slot for upcoming interactive builds and external arcade drops.",
-    tags: ["Pending", "Curated"],
-    badge: "STANDBY",
+      "Classic hand-drawn Flash platformer. Run, slide, and wall-jump through World 1 in a clean new tab.",
+    url: "https://poki.com/en/g/fancy-pants-adventure",
+    tags: ["Flash Classic", "Platformer", "External"],
+    badge: "OLD BUT GOLD",
+  },
+  {
+    id: "raft-wars",
+    title: "Raft Wars",
+    studio: "Martijn Kunst // Poki",
+    category: "Old But Gold",
+    description:
+      "Turn-based Flash artillery classic. Defend your treasure from pirates and vikings from your raft.",
+    url: "https://poki.com/en/g/raft-wars",
+    tags: ["Flash Classic", "Artillery", "External"],
+    badge: "OLD BUT GOLD",
+  },
+  {
+    id: "happy-wheels",
+    title: "Happy Wheels",
+    studio: "Totaljerkface",
+    category: "Old But Gold",
+    description:
+      "Iconic ragdoll physics obstacle course game, ported to run natively in modern browsers.",
+    url: "https://totaljerkface.com/happy_wheels.tjf",
+    tags: ["Flash Classic", "Physics", "External"],
+    badge: "OLD BUT GOLD",
+  },
+  {
+    id: "nekruha",
+    title: "Nekruha",
+    studio: "nekruha.online",
+    category: "Arcade",
+    description:
+      "Browser-based web game. Launches directly into the full standalone experience in a clean new tab.",
+    url: "https://nekruha.online/ru/",
+    tags: ["Web", "Interactive", "External"],
+    badge: "LIVE",
   },
 ];
 
-const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Upcoming"];
+const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Old But Gold", "Upcoming"];
 
 const ArcadeStore = () => {
   const [query, setQuery] = useState("");
