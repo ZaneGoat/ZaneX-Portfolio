@@ -1,5 +1,19 @@
 import { useMemo, useState } from "react";
-import { ArrowUpLeft, ExternalLink, Gamepad2, Search, Sparkles, Lock } from "lucide-react";
+import {
+  Anchor,
+  ArrowUpLeft,
+  Crosshair,
+  ExternalLink,
+  Flame,
+  Gauge,
+  Lock,
+  Moon,
+  Search,
+  Sparkles,
+  Store,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { MatrixRain } from "@/components/MatrixRain";
 import { MatrixWatchingEye } from "@/components/MatrixWatchingEye";
@@ -16,6 +30,7 @@ interface StoreGame {
   url?: string;
   tags: string[];
   badge: string;
+  icon: LucideIcon;
   featured?: boolean;
 }
 
@@ -30,6 +45,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://nights.madebygloria.com/",
     tags: ["WebGL", "Interactive", "External"],
     badge: "FEATURED // LIVE",
+    icon: Moon,
     featured: true,
   },
   {
@@ -42,6 +58,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://rallybenchbymatthewabides.xyz",
     tags: ["Web", "Interactive", "External"],
     badge: "LIVE",
+    icon: Gauge,
   },
   {
     id: "fancy-pants-adventure",
@@ -53,6 +70,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://poki.com/en/g/fancy-pants-adventure",
     tags: ["Flash Classic", "Platformer", "External"],
     badge: "OLD BUT GOLD",
+    icon: Zap,
   },
   {
     id: "raft-wars",
@@ -64,6 +82,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://poki.com/en/g/raft-wars",
     tags: ["Flash Classic", "Artillery", "External"],
     badge: "OLD BUT GOLD",
+    icon: Anchor,
   },
   {
     id: "happy-wheels",
@@ -75,6 +94,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://totaljerkface.com/happy_wheels.tjf",
     tags: ["Flash Classic", "Physics", "External"],
     badge: "OLD BUT GOLD",
+    icon: Flame,
   },
   {
     id: "nekruha",
@@ -86,6 +106,7 @@ const STORE_GAMES: StoreGame[] = [
     url: "https://nekruha.online/ru/",
     tags: ["Web", "Interactive", "External"],
     badge: "LIVE",
+    icon: Crosshair,
   },
 ];
 
@@ -154,7 +175,7 @@ const ArcadeStore = () => {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-primary">
-                <Gamepad2 className="w-4 h-4" />
+                <Store className="w-4 h-4" />
                 <span>ZaneX // Redirect Store</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
@@ -216,6 +237,7 @@ const ArcadeStore = () => {
           >
             {filteredGames.map((game) => {
               const isLive = Boolean(game.url);
+              const GameIcon = game.icon;
               return (
                 <article
                   key={game.id}
@@ -243,6 +265,9 @@ const ArcadeStore = () => {
                     </div>
 
                     <div>
+                      <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_18px_rgba(0,255,157,0.12)]">
+                        <GameIcon className="h-6 w-6" />
+                      </div>
                       <h2 className="text-xl font-black uppercase tracking-tight text-foreground mb-2">
                         {game.title}
                       </h2>
