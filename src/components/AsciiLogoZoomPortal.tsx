@@ -34,6 +34,19 @@ interface Star {
 
 const NUM_STARS = 46;
 
+// 12 existential constants orbiting the guardian — same alphabet as the Existence backdrop
+const ORBIT_GLYPHS = ["Ψ", "Ω", "Φ", "∞", "∆", "∇", "λ", "ℏ", "◉", "◎", "✦", "⊹"];
+
+const PORTAL_DURATION = 7.45;
+
+const PORTAL_PHASES = [
+  { code: "01", label: "INVOKE", detail: "SIGNAL ACQUIRED // CARRIER LOCKED" },
+  { code: "02", label: "ALIGN", detail: "THIRD EYE OPEN // CHAKRA SYNC" },
+  { code: "03", label: "INVERT", detail: "EMERALD SPECTRUM PURGED" },
+  { code: "04", label: "COLLAPSE", detail: "HEART CHAKRA DIVE // 16× ZOOM" },
+  { code: "05", label: "BECOME", detail: "Ω-EXISTENCE // MONOCHROME FIELD" },
+] as const;
+
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const smoothstep = (e0: number, e1: number, x: number) => {
@@ -285,6 +298,15 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
   const finishedRef = useRef(false);
   const radarPingedRef = useRef(false);
   const [fadingOut, setFadingOut] = useState(false);
+  const [phaseIndex, setPhaseIndex] = useState(0);
+
+  // Imperative HUD telemetry refs — updated in the render loop without React re-renders
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const timecodeRef = useRef<HTMLSpanElement | null>(null);
+  const progressTextRef = useRef<HTMLSpanElement | null>(null);
+  const zoomRef = useRef<HTMLSpanElement | null>(null);
+  const mixRef = useRef<HTMLSpanElement | null>(null);
+  const hashRef = useRef<HTMLSpanElement | null>(null);
 
   const finishPortal = useCallback(() => {
     if (finishedRef.current) return;
@@ -305,6 +327,7 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
       finishedRef.current = false;
       radarPingedRef.current = false;
       setFadingOut(false);
+      setPhaseIndex(0);
       return;
     }
 
@@ -312,6 +335,7 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
     finishedRef.current = false;
     radarPingedRef.current = false;
     setFadingOut(false);
+    setPhaseIndex(0);
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -542,6 +566,9 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
     };
 
     let rafId = 0;
+    let lastPhase = -1;
+    let collapseCued = false;
+    let peakCued = false;
     const startTime = performance.now();
 
     const renderFrame = (now: number) => {
@@ -581,9 +608,48 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
         spaceMix = smoothstep(0.18, 0.58, zNorm);
       }
 
+      // Phase choreography + live observatory telemetry
+      const nextPhase = t < 1.15 ? 0 : t < 2.6 ? 1 : t < 3.4 ? 2 : t < 5.1 ? 3 : 4;
+      if (nextPhase !== lastPhase) {
+        lastPhase = nextPhase;
+        setPhaseIndex(nextPhase);
+      }
+
+      if (!finishedRef.current) {
+        if (t >= 3.4 && !collapseCued) {
+          collapseCued = true;
+          sound.playMatrixDrop();
+          sound.haptic([35, 25, 70]);
+        }
+        if (t >= 5.1 && !peakCued) {
+          peakCued = true;
+          sound.playSuccess();
+        }
+      }
+
       if (t >= 5.1 && !flippedRef.current) {
         flippedRef.current = true;
         onPeakFlipRef.current();
+      }
+
+      const progress = clamp(t / PORTAL_DURATION, 0, 1);
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      if (timecodeRef.current) {
+        timecodeRef.current.textContent = t.toFixed(2).padStart(5, "0");
+      }
+      if (progressTextRef.current) {
+        progressTextRef.current.textContent = `${String(Math.round(progress * 100)).padStart(3, "0")}%`;
+      }
+      if (zoomRef.current) {
+        zoomRef.current.textContent = `${zoom.toFixed(2)}x`;
+      }
+      if (mixRef.current) {
+        mixRef.current.textContent = `${String(Math.round(toExistenceMix * 100)).padStart(3, "0")}%`;
+      }
+      if (hashRef.current) {
+        hashRef.current.textContent = `0x${Math.floor(t * 61.7).toString(16).toUpperCase().padStart(4, "0")}`;
       }
 
       let p4Progress = 0.0;
@@ -751,7 +817,59 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
         flushBatch();
       }
 
-      if (t >= 7.45) {
+      // Orbiting existential constants — an observatory instrument framing the ASCII guardian
+      const orbitFade = smoothstep(0.5, 1.05, t) * (1.0 - smoothstep(0.1, 0.55, spaceMix));
+      if (orbitFade > 0.01) {
+        const minDim = Math.min(width, height);
+        const orbitR = minDim * 0.405;
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const orbitFontSize = Math.max(11, Math.min(17, Math.round(minDim * 0.019)));
+        const gR = Math.round(mix(0, 245, toExistenceMix));
+        const gG = Math.round(mix(255, 245, toExistenceMix));
+        const gB = Math.round(mix(158, 252, toExistenceMix));
+
+        ctx.save();
+        ctx.font = `bold ${orbitFontSize}px 'Consolas', 'Courier New', monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.strokeStyle = `rgba(${gR},${gG},${gB},${(orbitFade * (0.2 + 0.16 * toExistenceMix)).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 9]);
+        ctx.beginPath();
+        ctx.arc(
+          cx,
+          cy,
+          orbitR + orbitFontSize * 0.95,
+          -Math.PI * 0.5 + t * 0.1,
+          Math.PI * 1.5 + t * 0.1
+        );
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let k = 0; k < ORBIT_GLYPHS.length; k++) {
+          const ang = (k / ORBIT_GLYPHS.length) * Math.PI * 2 + t * 0.28;
+          const cosA = Math.cos(ang);
+          const sinA = Math.sin(ang);
+          const shimmer = 0.55 + 0.45 * Math.sin(t * 2.4 + k * 1.7);
+          const alpha = orbitFade * (0.42 + 0.5 * shimmer);
+
+          ctx.fillStyle = `rgba(${gR},${gG},${gB},${alpha.toFixed(3)})`;
+          ctx.fillText(ORBIT_GLYPHS[k], cx + cosA * orbitR, cy + sinA * orbitR);
+
+          const tickIn = orbitR + orbitFontSize * 0.85;
+          const tickOut = tickIn + (k % 3 === 0 ? 10 : 5);
+          ctx.strokeStyle = `rgba(${gR},${gG},${gB},${(orbitFade * 0.35).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(cx + cosA * tickIn, cy + sinA * tickIn);
+          ctx.lineTo(cx + cosA * tickOut, cy + sinA * tickOut);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      if (t >= PORTAL_DURATION) {
         finishPortal();
         return;
       }
@@ -771,10 +889,11 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
 
   if (!active) return null;
 
-  const targetLabel =
-    toTheme === "existence"
-      ? "Ω-EXISTENCE // MONOCHROME SINGULARITY"
-      : "MATRIX EMERALD // CYBER-HUD";
+  const phase = PORTAL_PHASES[phaseIndex] ?? PORTAL_PHASES[0];
+  const fromLabel = fromTheme === "existence" ? "Ω-EXISTENCE" : "MATRIX_EMERALD";
+  const toLabel = toTheme === "existence" ? "Ω-EXISTENCE" : "MATRIX_EMERALD";
+  const railLabel = "text-[8px] uppercase tracking-[0.28em] text-white/35";
+  const railValue = "mt-1 text-[10px] font-bold uppercase tracking-[0.1em] text-white/80";
 
   return (
     <div
@@ -783,40 +902,184 @@ export const AsciiLogoZoomPortal: React.FC<AsciiLogoZoomPortalProps> = ({
       role="dialog"
       aria-modal="true"
       style={{ zIndex: 99999 }}
-      className={`fixed inset-0 bg-[#040508] select-none font-mono transition-opacity duration-500 ${
+      className={`fixed inset-0 overflow-hidden bg-[#040508] select-none font-mono transition-opacity duration-500 ${
         fadingOut ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
       aria-label="Procedural ASCII Logo Dimensional Shift"
     >
-      <canvas ref={canvasRef} className="block w-full h-full select-none" />
+      <canvas ref={canvasRef} className="relative z-0 block h-full w-full select-none" />
 
-      {/* Discreet Skip Pill & Realm Telemetry */}
-      <div className="fixed inset-x-0 bottom-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 pointer-events-none">
-        <span
-          style={{
-            backgroundColor: "rgba(4, 8, 18, 0.78)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-          }}
-          className="px-3 sm:px-3.5 py-1.5 rounded-full border border-white/25 text-[9px] sm:text-xs font-bold tracking-wider sm:tracking-widest text-white max-w-[72vw] truncate"
-        >
-          [ ◈ SHIFTING REALM → {targetLabel} ]
+      {/* Cinematic vignette, CRT scanlines & drifting scanbeam */}
+      <div aria-hidden="true" className="portal-vignette pointer-events-none absolute inset-0 z-10" />
+      <div aria-hidden="true" className="portal-scanlines pointer-events-none absolute inset-0 z-10" />
+      <div aria-hidden="true" className="portal-scanbeam pointer-events-none absolute inset-x-0 top-0 z-10" />
+
+      {/* Observatory corner brackets */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-2 z-20 sm:inset-3">
+        <span className="absolute left-0 top-0 h-3 w-3 border-l border-t border-white/55 sm:h-5 sm:w-5" />
+        <span className="absolute right-0 top-0 h-3 w-3 border-r border-t border-white/55 sm:h-5 sm:w-5" />
+        <span className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-white/55 sm:h-5 sm:w-5" />
+        <span className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-white/55 sm:h-5 sm:w-5" />
+      </div>
+
+      {/* Top status strip */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 pt-4 text-[8px] font-bold uppercase tracking-[0.14em] text-white/45 sm:px-9 sm:pt-6 sm:text-[10px] sm:tracking-[0.22em]"
+      >
+        <span className="truncate text-white/80">[ ZANEX // EXISTENCE GATEWAY ]</span>
+        <span className="hidden shrink-0 md:inline">
+          DIMENSIONAL SHIFT :: {fromLabel} → {toLabel}
         </span>
-        <button
-          type="button"
-          onClick={e => {
-            e.stopPropagation();
-            finishPortal();
-          }}
-          style={{
-            backgroundColor: "rgba(4, 8, 18, 0.85)",
-            backdropFilter: "blur(10px)",
-            WebkitBackdropFilter: "blur(10px)",
-          }}
-          className="pointer-events-auto px-3 py-1.5 rounded-full border border-white/35 hover:bg-white/15 text-[10px] sm:text-xs font-bold text-white cursor-pointer shrink-0"
-        >
-          [ESC / SKIP]
-        </button>
+        <span className="shrink-0 tabular-nums text-white/70">
+          T+{" "}
+          <span ref={timecodeRef} className="text-white">
+            00.00
+          </span>
+        </span>
+      </div>
+
+      {/* Left observatory rail */}
+      <aside
+        aria-hidden="true"
+        className="pointer-events-none absolute left-5 top-1/2 z-20 hidden w-[124px] -translate-y-1/2 flex-col gap-3 text-left lg:left-8 lg:flex xl:left-10 xl:w-[150px]"
+      >
+        <div>
+          <div className={railLabel}>Source</div>
+          <div className={railValue}>{fromLabel}</div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Target</div>
+          <div className={railValue}>{toLabel}</div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Field</div>
+          <div className={railValue}>{toTheme === "existence" ? "MONOCHROME" : "EMERALD"}</div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Equation</div>
+          <div className={`${railValue} text-white/65`}>Ψ(r,θ,t) → Ω</div>
+        </div>
+      </aside>
+
+      {/* Right live telemetry rail */}
+      <aside
+        aria-hidden="true"
+        className="pointer-events-none absolute right-5 top-1/2 z-20 hidden w-[124px] -translate-y-1/2 flex-col gap-3 text-right lg:right-8 lg:flex xl:right-10 xl:w-[150px]"
+      >
+        <div>
+          <div className={railLabel}>Zoom</div>
+          <div className={`${railValue} tabular-nums`}>
+            <span ref={zoomRef}>1.00x</span>
+          </div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Ω Mix</div>
+          <div className={`${railValue} tabular-nums`}>
+            <span ref={mixRef}>000%</span>
+          </div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Sequence</div>
+          <div className={`${railValue} tabular-nums`}>
+            <span ref={hashRef}>0x0000</span>
+          </div>
+        </div>
+        <div className="h-px w-full bg-white/15" />
+        <div>
+          <div className={railLabel}>Origin</div>
+          <div className={`${railValue} text-white/65`}>Casablanca</div>
+        </div>
+      </aside>
+
+      {/* Peak realm-flip flash, shockwave ring & BECOME stamp */}
+      {phaseIndex >= 4 && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+          <div className="portal-peak-flash absolute inset-0 bg-white" />
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="portal-peak-ring border border-white" />
+          </div>
+          <div className="portal-become-stamp absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center text-white sm:gap-3">
+            <div className="flex items-center gap-4 sm:gap-6">
+              <span className="h-px w-10 bg-white/60 sm:w-20" />
+              <span
+                className="text-6xl font-bold leading-none sm:text-8xl"
+                style={{ textShadow: "0 0 42px rgba(255,255,255,0.45)" }}
+              >
+                Ω
+              </span>
+              <span className="h-px w-10 bg-white/60 sm:w-20" />
+            </div>
+            <span className="pl-[0.45em] text-[9px] font-bold uppercase tracking-[0.45em] text-white/90 sm:text-xs">
+              EXISTENCE // SINGULARITY
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Bottom timeline deck */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 sm:px-6 sm:pb-5">
+        <div className="pointer-events-auto w-full max-w-3xl border border-white/25 bg-black/80 px-3 py-2.5 backdrop-blur-md sm:px-4">
+          <div className="flex items-center justify-between gap-3 text-[8px] font-bold uppercase tracking-[0.12em] text-white/50 sm:text-[10px] sm:tracking-[0.16em]">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="inline-flex h-1.5 w-1.5 shrink-0 animate-pulse bg-white" />
+              <span className="shrink-0 text-white">
+                [{phase.code} // {phase.label}]
+              </span>
+              <span className="hidden truncate text-white/45 sm:inline">{phase.detail}</span>
+            </div>
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <span className="tabular-nums text-white/65">
+                <span ref={progressTextRef}>000%</span>
+              </span>
+              <button
+                type="button"
+                onClick={e => {
+                  e.stopPropagation();
+                  finishPortal();
+                }}
+                className="cursor-pointer border border-white/40 bg-white/[0.04] px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-white hover:text-black active:scale-95 sm:px-2.5 sm:text-[9px]"
+              >
+                [ESC / SKIP]
+              </button>
+            </div>
+          </div>
+
+          <div className="relative mt-2 h-px w-full overflow-hidden bg-white/15">
+            <div
+              ref={progressBarRef}
+              className="absolute inset-0 origin-left bg-white"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
+
+          <div className="mt-2 grid grid-cols-5 gap-1 sm:gap-1.5">
+            {PORTAL_PHASES.map((p, idx) => {
+              const isActive = idx === phaseIndex;
+              const isDone = idx < phaseIndex;
+              return (
+                <div
+                  key={p.code}
+                  className={`flex items-center justify-between gap-1 border px-1 py-1 text-[8px] font-bold uppercase tracking-[0.05em] transition-colors duration-300 sm:px-2 sm:text-[9px] sm:tracking-[0.12em] ${
+                    isActive
+                      ? "border-white bg-white text-black"
+                      : isDone
+                        ? "border-white/45 text-white/75"
+                        : "border-white/15 text-white/35"
+                  }`}
+                >
+                  <span>{isDone ? "✓" : p.code}</span>
+                  <span className="truncate">{p.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </div>
   );

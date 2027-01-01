@@ -11,6 +11,7 @@ import {
   Moon,
   Play,
   Search,
+  Skull,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -22,7 +23,7 @@ import { RouteFab } from "@/components/RouteFab";
 import { LOCAL_GAMES } from "@/data/localGames";
 import { sound } from "@/lib/sound";
 
-type GameCategory = "All" | "Local Vault" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
+type GameCategory = "All" | "Local Vault" | "RockStar" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
 
 interface StoreGame {
   id: string;
@@ -39,6 +40,18 @@ interface StoreGame {
 }
 
 const STORE_GAMES: StoreGame[] = [
+  {
+    id: "mafia-2",
+    title: "Mafia II",
+    studio: "mafia2.cc",
+    category: "RockStar",
+    description:
+      "Play the original Mafia II (PC, 2010) in a browser tab. Empire Bay, story chapters, quick saves and controller support — no download or emulator.",
+    url: "https://mafia2.cc/",
+    tags: ["Open World", "Action", "External"],
+    icon: Skull,
+    image: "/games/mafia2.jpg",
+  },
   {
     id: "nights-gloria",
     title: "Nights",
@@ -103,7 +116,7 @@ const STORE_GAMES: StoreGame[] = [
   },
 ];
 
-const CATEGORIES: GameCategory[] = ["All", "Local Vault", "Atmospheric", "Arcade", "Old But Gold"];
+const CATEGORIES: GameCategory[] = ["All", "Local Vault", "RockStar", "Atmospheric", "Arcade", "Old But Gold"];
 
 /**
  * External games block iframing (X-Frame-Options / CSP frame-ancestors), so

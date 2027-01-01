@@ -219,6 +219,76 @@ section[id] {
   to { stroke-dashoffset: -24; }
 }
 
+/* EXISTENCE GATEWAY // fullscreen ASCII dimensional-shift portal */
+.portal-vignette {
+  background: radial-gradient(
+    circle at 50% 50%,
+    transparent 34%,
+    rgba(0, 0, 0, 0.42) 74%,
+    rgba(0, 0, 0, 0.82) 100%
+  );
+}
+
+.portal-scanlines {
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.55;
+}
+
+.portal-scanbeam {
+  height: 22vh;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 100%
+  );
+  animation: portal-scanbeam 4.4s linear infinite;
+  will-change: transform;
+}
+@keyframes portal-scanbeam {
+  0% { transform: translate3d(0, -24vh, 0); opacity: 0; }
+  8% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate3d(0, 102vh, 0); opacity: 0; }
+}
+
+.portal-peak-flash {
+  animation: portal-peak-flash 720ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes portal-peak-flash {
+  0% { opacity: 0.92; }
+  22% { opacity: 0.38; }
+  100% { opacity: 0; }
+}
+
+.portal-peak-ring {
+  width: 10rem;
+  height: 10rem;
+  animation: portal-peak-ring 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes portal-peak-ring {
+  0% { transform: scale(0.04); opacity: 0.95; }
+  100% { transform: scale(10); opacity: 0; }
+}
+
+.portal-become-stamp {
+  animation: portal-become-stamp 2.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes portal-become-stamp {
+  0% { opacity: 0; transform: scale(1.16); filter: blur(3px); }
+  16% { opacity: 1; transform: scale(1); filter: blur(0); }
+  64% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.97); }
+}
+
 /* Monochrome raster scanlines & obsidian scrollbar */
 [data-theme="existence"] .scanlines {
   background: repeating-linear-gradient(

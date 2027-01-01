@@ -23,6 +23,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+# Fancy Pants local cartridge must ship with the site (not a Visual Studio artifact)
+!public/games/fancy-pants/fancy-pants.swf
 
 .env
 .env.local
