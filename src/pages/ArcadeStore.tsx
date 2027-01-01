@@ -8,12 +8,14 @@ import {
   HardDriveDownload,
   Lock,
   Maximize2,
+  Monitor,
   Moon,
   Play,
   Save,
   SaveOff,
   Search,
   Skull,
+  Smartphone,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -23,6 +25,7 @@ import { ArcadeIntro } from "@/components/ArcadeIntro";
 import { LocalGameModal } from "@/components/LocalGameModal";
 import { RouteFab } from "@/components/RouteFab";
 import { LOCAL_GAMES } from "@/data/localGames";
+import { usePersona } from "@/context/PersonaContext";
 import { sound } from "@/lib/sound";
 
 type GameCategory = "All" | "Local Vault" | "RockStar" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
@@ -41,6 +44,7 @@ interface StoreGame {
   featured?: boolean;
   saveStatus?: "auto" | "none";
   saveNote?: string;
+  mobileReady: boolean;
 }
 
 const STORE_GAMES: StoreGame[] = [
@@ -57,6 +61,7 @@ const STORE_GAMES: StoreGame[] = [
     image: "/games/mafia2.jpg",
     saveStatus: "auto",
     saveNote: "Progress saves in this browser · F5 quick save / F9 quick load",
+    mobileReady: false,
   },
   {
     id: "nights-gloria",
@@ -70,6 +75,7 @@ const STORE_GAMES: StoreGame[] = [
     icon: Moon,
     image: "/games/nights-gloria.jpg",
     featured: true,
+    mobileReady: true,
   },
   {
     id: "rally-bench",
@@ -82,6 +88,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Web", "Interactive", "External"],
     icon: Gauge,
     image: "/games/rally-bench.jpg",
+    mobileReady: false,
   },
   ...LOCAL_GAMES,
   {
@@ -95,6 +102,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Flash Classic", "Artillery", "External"],
     icon: Anchor,
     image: "/games/raft-wars.jpg",
+    mobileReady: true,
   },
   {
     id: "happy-wheels",
@@ -107,6 +115,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Flash Classic", "Physics", "External"],
     icon: Flame,
     image: "/games/happy-wheels.jpg",
+    mobileReady: false,
   },
   {
     id: "nekruha",
@@ -119,6 +128,7 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Web", "Interactive", "External"],
     icon: Crosshair,
     image: "/games/nekruha.jpg",
+    mobileReady: true,
   },
 ];
 
@@ -152,6 +162,10 @@ const launchFullscreen = (e: ReactMouseEvent<HTMLAnchorElement>, url: string) =>
 };
 
 const ArcadeStore = () => {
+  const { telemetry, deviceChoice } = usePersona();
+  const isPhone = telemetry.isMobile || deviceChoice === "phone";
+  const phoneReadyCount = STORE_GAMES.filter((game) => game.mobileReady).length;
+  const desktopOnlyCount = STORE_GAMES.length - phoneReadyCount;
   const [showIntro, setShowIntro] = useState(true);
   const endIntro = useCallback(() => setShowIntro(false), []);
   const [query, setQuery] = useState("");
@@ -160,7 +174,7 @@ const ArcadeStore = () => {
 
   const filteredGames = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return STORE_GAMES.filter((game) => {
+    const matches = STORE_GAMES.filter((game) => {
       const matchesCategory =
         activeCategory === "All" ||
         (activeCategory === "Local Vault"
@@ -175,7 +189,10 @@ const ArcadeStore = () => {
         (game.saveNote?.toLowerCase().includes(q) ?? false);
       return matchesCategory && matchesQuery;
     });
-  }, [query, activeCategory]);
+    if (!isPhone) return matches;
+    // Phone detected: surface games that work on touch devices first.
+    return [...matches].sort((a, b) => Number(b.mobileReady) - Number(a.mobileReady));
+  }, [query, activeCategory, isPhone]);
 
   return (
     <div className="min-h-screen relative overflow-x-hidden bg-background text-foreground font-sans selection:bg-primary selection:text-background">
@@ -216,6 +233,22 @@ const ArcadeStore = () => {
           <h1 className="text-2xl sm:text-4xl font-black uppercase tracking-tight text-foreground">
             Game Vault
           </h1>
+          {isPhone && (
+            <div className="flex items-start gap-3 rounded-xl border border-primary/35 bg-primary/[0.07] px-4 py-3 font-mono">
+              <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <div className="space-y-0.5 text-[11px] leading-relaxed">
+                <p className="font-bold uppercase tracking-wider text-primary">
+                  {telemetry.isMobile
+                    ? "Phone detected · Mobile vault active"
+                    : "Phone mode active · Mobile vault preview"}
+                </p>
+                <p className="text-muted-foreground">
+                  {phoneReadyCount} games work on phone and are shown first. {desktopOnlyCount} desktop-only
+                  titles are locked with a “Desktop only” notice.
+                </p>
+              </div>
+            </div>
+          )}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-2">
@@ -268,16 +301,21 @@ const ArcadeStore = () => {
             {filteredGames.map((game) => {
               const isLocal = Boolean(game.localSrc);
               const isLive = Boolean(game.url || game.localSrc);
+              const blockedOnPhone = isPhone && !game.mobileReady;
               const GameIcon = game.icon;
               return (
                 <article
                   key={game.id}
-                  className={`hud-card p-5 sm:p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5 ${
-                    isLocal
-                      ? "border border-primary/50 bg-gradient-to-b from-primary/[0.07] via-transparent to-transparent shadow-[0_0_34px_rgba(0,255,157,0.14)]"
-                      : game.featured
-                        ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
-                        : "border border-white/10"
+                  className={`hud-card p-5 sm:p-6 flex flex-col justify-between gap-6 transition-transform duration-200 ${
+                    blockedOnPhone
+                      ? "border border-white/10 opacity-80"
+                      : `hover:-translate-y-0.5 ${
+                          isLocal
+                            ? "border border-primary/50 bg-gradient-to-b from-primary/[0.07] via-transparent to-transparent shadow-[0_0_34px_rgba(0,255,157,0.14)]"
+                            : game.featured
+                              ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
+                              : "border border-white/10"
+                        }`
                   }`}
                 >
                   <div className="space-y-4">
@@ -301,6 +339,22 @@ const ArcadeStore = () => {
                           {!isLive && <Lock className="w-3 h-3" />}
                           {game.featured ? "Featured" : game.category}
                         </span>
+                        {isPhone && (
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${
+                              blockedOnPhone
+                                ? "border-amber-400/45 bg-amber-400/10 text-amber-200"
+                                : "border-primary/40 bg-primary/10 text-primary"
+                            }`}
+                          >
+                            {blockedOnPhone ? (
+                              <Monitor className="h-3 w-3" aria-hidden="true" />
+                            ) : (
+                              <Smartphone className="h-3 w-3" aria-hidden="true" />
+                            )}
+                            {blockedOnPhone ? "Desktop only" : "Phone ready"}
+                          </span>
+                        )}
                       </div>
                       <span className="shrink-0 text-right font-mono text-[11px] text-muted-foreground truncate">
                         {game.studio}
@@ -320,7 +374,9 @@ const ArcadeStore = () => {
                             src={game.image}
                             alt={`${game.title} cover`}
                             loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 ${
+                              blockedOnPhone ? "opacity-60 saturate-50" : ""
+                            }`}
                           />
                           {isLocal && (
                             <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded border border-primary/35 bg-black/80 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary backdrop-blur-sm">
@@ -372,7 +428,22 @@ const ArcadeStore = () => {
                     )}
                   </div>
 
-                  {game.localSrc ? (
+                  {blockedOnPhone ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-amber-400/35 bg-amber-400/10 py-3 font-mono text-xs font-bold text-amber-200 cursor-not-allowed sm:text-sm"
+                      >
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                        <span>DESKTOP ONLY</span>
+                      </button>
+                      <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-amber-200/70">
+                        Desktop only · open on a computer to play
+                      </p>
+                    </div>
+                  ) : game.localSrc ? (
                     <div className="space-y-2">
                       <button
                         type="button"

@@ -13,6 +13,8 @@ export interface LocalGame {
   image: string;
   saveStatus?: "auto" | "none";
   saveNote?: string;
+  /** Whether the game is playable on a phone/touch device without a keyboard. */
+  mobileReady: boolean;
 }
 
 /** Games installed in the Local Vault and played in-page with the local player. */
@@ -31,6 +33,7 @@ export const LOCAL_GAMES: LocalGame[] = [
     image: "/games/fancy-pants-adventure.jpg",
     saveStatus: "auto",
     saveNote: "Progress & unlocks auto-save in this browser",
+    mobileReady: false,
   },
   {
     id: "ai-ai",
@@ -46,5 +49,6 @@ export const LOCAL_GAMES: LocalGame[] = [
     image: "/games/ai-ai.jpg",
     saveStatus: "none",
     saveNote: "No save support — progress resets on reload",
+    mobileReady: false,
   },
 ];

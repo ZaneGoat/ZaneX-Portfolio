@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink, HardDriveDownload, Save, SaveOff } from "lucide-react";
+import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink, HardDriveDownload, Save, SaveOff, Lock, Monitor, Smartphone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { sound } from "@/lib/sound";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -14,8 +14,9 @@ interface GamesProps {
 }
 
 export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
-  const { persona } = usePersona();
+  const { persona, telemetry, deviceChoice } = usePersona();
   const isFriend = persona === "friend";
+  const isPhone = telemetry.isMobile || deviceChoice === "phone";
   const [activeLocalGame, setActiveLocalGame] = useState<LocalGame | null>(null);
 
   return (
@@ -139,11 +140,29 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
             </Link>
           </div>
 
+          {isPhone && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] px-4 py-3 font-mono text-[11px] leading-relaxed">
+              <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+              <p className="text-amber-100/85">
+                <span className="font-bold uppercase tracking-wider text-amber-200">
+                  {telemetry.isMobile ? "Phone detected." : "Phone mode active."}
+                </span>{" "}
+                Desktop-only local games are locked below — open this page on a computer to play them.
+              </p>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-            {LOCAL_GAMES.map((game) => (
+            {LOCAL_GAMES.map((game) => {
+              const blockedOnPhone = isPhone && !game.mobileReady;
+              return (
               <article
                 key={game.id}
-                className="group relative flex flex-col overflow-hidden rounded-xl border border-primary/30 bg-black/55 transition-all hover:border-primary/55 hover:shadow-[0_0_28px_rgba(0,255,157,0.14)]"
+                className={`group relative flex flex-col overflow-hidden rounded-xl border bg-black/55 transition-all ${
+                  blockedOnPhone
+                    ? "border-white/10 opacity-80"
+                    : "border-primary/30 hover:border-primary/55 hover:shadow-[0_0_28px_rgba(0,255,157,0.14)]"
+                }`}
               >
                 <div className="relative aspect-video overflow-hidden border-b border-primary/20 bg-black">
                   <img
@@ -157,6 +176,12 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
                     <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
                     Installed
                   </span>
+                  {blockedOnPhone && (
+                    <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded border border-amber-400/45 bg-black/80 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-200 backdrop-blur-sm">
+                      <Monitor className="h-3 w-3" aria-hidden="true" />
+                      Desktop only
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
                   <div className="space-y-2">
@@ -196,20 +221,38 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.playBoot();
-                      setActiveLocalGame(game);
-                    }}
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary via-emerald-300 to-primary bg-[length:200%_100%] text-background font-mono font-black py-3 text-xs sm:text-sm shadow-[0_0_22px_rgba(0,255,157,0.25)] hover:bg-[position:100%_0] active:scale-[0.98] transition-all cursor-pointer"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                    <span>PLAY LOCAL</span>
-                  </button>
+                  {blockedOnPhone ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-amber-400/35 bg-amber-400/10 py-3 font-mono text-xs font-bold text-amber-200 cursor-not-allowed sm:text-sm"
+                      >
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                        <span>DESKTOP ONLY</span>
+                      </button>
+                      <p className="text-center font-mono text-[10px] uppercase tracking-[0.16em] text-amber-200/70">
+                        Desktop only · open on a computer to play
+                      </p>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playBoot();
+                        setActiveLocalGame(game);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary via-emerald-300 to-primary bg-[length:200%_100%] text-background font-mono font-black py-3 text-xs sm:text-sm shadow-[0_0_22px_rgba(0,255,157,0.25)] hover:bg-[position:100%_0] active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <Play className="w-4 h-4 fill-current" />
+                      <span>PLAY LOCAL</span>
+                    </button>
+                  )}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </div>
 
