@@ -1,8 +1,11 @@
-import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink, HardDriveDownload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { sound } from "@/lib/sound";
 import { SectionHeader } from "@/components/SectionHeader";
 import { CelestialZenLogo } from "@/components/CelestialZenLogo";
+import { LocalGameModal } from "@/components/LocalGameModal";
+import { LOCAL_GAMES, type LocalGame } from "@/data/localGames";
 import { usePersona } from "@/context/PersonaContext";
 
 interface GamesProps {
@@ -13,8 +16,10 @@ interface GamesProps {
 export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
   const { persona } = usePersona();
   const isFriend = persona === "friend";
+  const [activeLocalGame, setActiveLocalGame] = useState<LocalGame | null>(null);
 
   return (
+    <>
     <section id="games" className="py-12 sm:py-16 md:py-24 relative z-10 cv-auto">
       <div className="container mx-auto px-3.5 sm:px-6">
         <SectionHeader
@@ -23,8 +28,8 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
           title={isFriend ? "The Gaming Lounge" : "Arena"}
           subtitle={
             isFriend
-              ? "Unwind under the Celestial Zen night sky, challenge the quick puzzle, or challenge me to chess."
-              : "Play Breach Protocol, unwind in Celestial Zen night arcade, send a chess challenge, or check on the standalone game in production."
+              ? "Unwind under the Celestial Zen night sky, enter the Local Vault, challenge the quick puzzle, or challenge me to chess."
+              : "Play Breach Protocol, enter the Local Vault, unwind in Celestial Zen night arcade, send a chess challenge, or check on the standalone game in production."
           }
         />
 
@@ -108,7 +113,93 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
           </a>
         </div>
 
-        {/* 4 — Upcoming Standalone Game in Production */}
+        {/* 4 — Local Vault installed games */}
+        <div className="hud-card md:col-span-2 lg:col-span-3 p-5 sm:p-7 border border-primary/40 bg-gradient-to-br from-primary/[0.07] via-transparent to-transparent shadow-[0_0_34px_rgba(0,255,157,0.10)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/40 bg-primary/15 text-primary shadow-[0_0_18px_rgba(0,255,157,0.18)]">
+                <HardDriveDownload className="w-5 h-5" />
+              </span>
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-primary/80">
+                  Local Vault // Installed
+                </p>
+                <h3 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground">
+                  Play Instantly · No Redirect
+                </h3>
+              </div>
+            </div>
+            <Link
+              to="/arcade"
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/10 px-3 py-2 font-mono text-[11px] font-bold text-primary hover:bg-primary/20 transition-colors"
+            >
+              <span>OPEN FULL VAULT</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {LOCAL_GAMES.map((game) => (
+              <article
+                key={game.id}
+                className="group relative flex flex-col overflow-hidden rounded-xl border border-primary/30 bg-black/55 transition-all hover:border-primary/55 hover:shadow-[0_0_28px_rgba(0,255,157,0.14)]"
+              >
+                <div className="relative aspect-video overflow-hidden border-b border-primary/20 bg-black">
+                  <img
+                    src={game.image}
+                    alt={`${game.title} cover`}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded border border-primary/40 bg-black/80 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary backdrop-blur-sm">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+                    Installed
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col justify-between gap-4 p-4 sm:p-5">
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] text-muted-foreground truncate">{game.studio}</p>
+                    <h4 className="text-lg font-black uppercase tracking-tight text-foreground">
+                      {game.title}
+                    </h4>
+                    <p className="font-mono text-xs leading-relaxed text-muted-foreground">
+                      {game.description}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {game.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                            tag === "Local Vault"
+                              ? "border-primary/35 bg-primary/10 text-primary"
+                              : "border-white/10 bg-black/50 text-muted-foreground"
+                          }`}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playBoot();
+                      setActiveLocalGame(game);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary via-emerald-300 to-primary bg-[length:200%_100%] text-background font-mono font-black py-3 text-xs sm:text-sm shadow-[0_0_22px_rgba(0,255,157,0.25)] hover:bg-[position:100%_0] active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <Play className="w-4 h-4 fill-current" />
+                    <span>PLAY LOCAL</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        {/* 5 — Upcoming Standalone Game in Production */}
         <div className="hud-card md:col-span-2 lg:col-span-3 p-5 sm:p-8 border border-amber-500/30 font-mono">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
             <div className="space-y-2.5 max-w-2xl">
@@ -157,5 +248,22 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
       </div>
     </div>
   </section>
+
+  {activeLocalGame && (
+    <LocalGameModal
+      key={activeLocalGame.id}
+      game={{
+        id: activeLocalGame.id,
+        title: activeLocalGame.title,
+        studio: activeLocalGame.studio,
+        description: activeLocalGame.description,
+        localSrc: activeLocalGame.localSrc,
+        url: activeLocalGame.url,
+        image: activeLocalGame.image,
+      }}
+      onClose={() => setActiveLocalGame(null)}
+    />
+  )}
+    </>
   );
 };

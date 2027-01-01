@@ -5,21 +5,24 @@ import {
   Crosshair,
   Flame,
   Gauge,
+  HardDriveDownload,
   Lock,
   Maximize2,
   Moon,
+  Play,
   Search,
-  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { MatrixRain } from "@/components/MatrixRain";
 import { MatrixWatchingEye } from "@/components/MatrixWatchingEye";
 import { ArcadeIntro } from "@/components/ArcadeIntro";
+import { LocalGameModal } from "@/components/LocalGameModal";
 import { RouteFab } from "@/components/RouteFab";
+import { LOCAL_GAMES } from "@/data/localGames";
 import { sound } from "@/lib/sound";
 
-type GameCategory = "All" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
+type GameCategory = "All" | "Local Vault" | "Atmospheric" | "Arcade" | "Old But Gold" | "Upcoming";
 
 interface StoreGame {
   id: string;
@@ -28,6 +31,7 @@ interface StoreGame {
   category: Exclude<GameCategory, "All">;
   description: string;
   url?: string;
+  localSrc?: string;
   tags: string[];
   icon: LucideIcon;
   image?: string;
@@ -60,18 +64,7 @@ const STORE_GAMES: StoreGame[] = [
     icon: Gauge,
     image: "/games/rally-bench.jpg",
   },
-  {
-    id: "fancy-pants-adventure",
-    title: "The Fancy Pants Adventure",
-    studio: "Brad Borne // Newgrounds",
-    category: "Old But Gold",
-    description:
-      "Hand-drawn Flash platformer. Run, slide and wall-jump through World 1.",
-    url: "https://www.newgrounds.com/portal/view/301341",
-    tags: ["Flash Classic", "Platformer", "External"],
-    icon: Zap,
-    image: "/games/fancy-pants-adventure.jpg",
-  },
+  ...LOCAL_GAMES,
   {
     id: "raft-wars",
     title: "Raft Wars",
@@ -110,7 +103,7 @@ const STORE_GAMES: StoreGame[] = [
   },
 ];
 
-const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Old But Gold"];
+const CATEGORIES: GameCategory[] = ["All", "Local Vault", "Atmospheric", "Arcade", "Old But Gold"];
 
 /**
  * External games block iframing (X-Frame-Options / CSP frame-ancestors), so
@@ -144,11 +137,16 @@ const ArcadeStore = () => {
   const endIntro = useCallback(() => setShowIntro(false), []);
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<GameCategory>("All");
+  const [activeLocalGame, setActiveLocalGame] = useState<StoreGame | null>(null);
 
   const filteredGames = useMemo(() => {
     const q = query.trim().toLowerCase();
     return STORE_GAMES.filter((game) => {
-      const matchesCategory = activeCategory === "All" || game.category === activeCategory;
+      const matchesCategory =
+        activeCategory === "All" ||
+        (activeCategory === "Local Vault"
+          ? Boolean(game.localSrc)
+          : game.category === activeCategory);
       const matchesQuery =
         !q ||
         game.title.toLowerCase().includes(q) ||
@@ -248,43 +246,68 @@ const ArcadeStore = () => {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
           >
             {filteredGames.map((game) => {
-              const isLive = Boolean(game.url);
+              const isLocal = Boolean(game.localSrc);
+              const isLive = Boolean(game.url || game.localSrc);
               const GameIcon = game.icon;
               return (
                 <article
                   key={game.id}
                   className={`hud-card p-5 sm:p-6 flex flex-col justify-between gap-6 transition-transform duration-200 hover:-translate-y-0.5 ${
-                    game.featured
-                      ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
-                      : "border border-white/10"
+                    isLocal
+                      ? "border border-primary/50 bg-gradient-to-b from-primary/[0.07] via-transparent to-transparent shadow-[0_0_34px_rgba(0,255,157,0.14)]"
+                      : game.featured
+                        ? "border border-primary/45 shadow-[0_0_28px_rgba(0,255,157,0.08)]"
+                        : "border border-white/10"
                   }`}
                 >
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider border ${
-                          isLive
-                            ? "bg-primary/15 border-primary/35 text-primary"
-                            : "bg-white/5 border-white/15 text-muted-foreground"
-                        }`}
-                      >
-                        {!isLive && <Lock className="w-3 h-3" />}
-                        {game.featured ? "Featured" : game.category}
-                      </span>
-                      <span className="font-mono text-[11px] text-muted-foreground truncate">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {isLocal && (
+                          <span className="inline-flex items-center gap-1.5 rounded border border-primary/60 bg-primary/20 px-2 py-0.5 font-mono text-[10px] font-black uppercase tracking-wider text-primary shadow-[0_0_14px_rgba(0,255,157,0.22)]">
+                            <HardDriveDownload className="w-3 h-3" />
+                            Local Vault
+                          </span>
+                        )}
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider border ${
+                            isLive
+                              ? isLocal
+                                ? "bg-black/50 border-primary/25 text-primary/80"
+                                : "bg-primary/15 border-primary/35 text-primary"
+                              : "bg-white/5 border-white/15 text-muted-foreground"
+                          }`}
+                        >
+                          {!isLive && <Lock className="w-3 h-3" />}
+                          {game.featured ? "Featured" : game.category}
+                        </span>
+                      </div>
+                      <span className="shrink-0 text-right font-mono text-[11px] text-muted-foreground truncate">
                         {game.studio}
                       </span>
                     </div>
 
                     <div>
                       {game.image ? (
-                        <div className="mb-4 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-black/60">
+                        <div
+                          className={`relative mb-4 aspect-video w-full overflow-hidden rounded-xl border bg-black/60 ${
+                            isLocal
+                              ? "border-primary/30 shadow-[0_0_26px_rgba(0,255,157,0.12)]"
+                              : "border-white/10"
+                          }`}
+                        >
                           <img
                             src={game.image}
                             alt={`${game.title} cover`}
                             loading="lazy"
                             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                           />
+                          {isLocal && (
+                            <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded border border-primary/35 bg-black/80 px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-primary backdrop-blur-sm">
+                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+                              Installed
+                            </span>
+                          )}
                         </div>
                       ) : (
                         <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_18px_rgba(0,255,157,0.12)]">
@@ -303,7 +326,11 @@ const ArcadeStore = () => {
                       {game.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="rounded border border-white/10 bg-black/50 px-2 py-0.5 font-mono text-[10px] text-muted-foreground"
+                          className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                            tag === "Local Vault"
+                              ? "border-primary/35 bg-primary/10 text-primary"
+                              : "border-white/10 bg-black/50 text-muted-foreground"
+                          }`}
                         >
                           {tag}
                         </span>
@@ -311,7 +338,24 @@ const ArcadeStore = () => {
                     </div>
                   </div>
 
-                  {isLive && game.url ? (
+                  {game.localSrc ? (
+                    <div className="space-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sound.playBoot();
+                          setActiveLocalGame(game);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary via-emerald-300 to-primary bg-[length:200%_100%] text-background font-mono font-black py-3 text-xs sm:text-sm shadow-[0_0_24px_rgba(0,255,157,0.28)] hover:bg-[position:100%_0] active:scale-[0.98] transition-all cursor-pointer"
+                      >
+                        <Play className="w-4 h-4 fill-current" />
+                        <span>PLAY LOCAL</span>
+                      </button>
+                      <p className="text-center font-mono text-[10px] uppercase tracking-[0.18em] text-primary/65">
+                        Installed in vault · no redirect
+                      </p>
+                    </div>
+                  ) : isLive && game.url ? (
                     <a
                       href={game.url}
                       target="_blank"
@@ -338,6 +382,22 @@ const ArcadeStore = () => {
           </section>
         )}
       </main>
+
+      {activeLocalGame?.localSrc && (
+        <LocalGameModal
+          key={activeLocalGame.id}
+          game={{
+            id: activeLocalGame.id,
+            title: activeLocalGame.title,
+            studio: activeLocalGame.studio,
+            description: activeLocalGame.description,
+            localSrc: activeLocalGame.localSrc,
+            url: activeLocalGame.url,
+            image: activeLocalGame.image,
+          }}
+          onClose={() => setActiveLocalGame(null)}
+        />
+      )}
     </div>
   );
 };
