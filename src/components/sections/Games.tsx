@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink, HardDriveDownload } from "lucide-react";
+import { Swords, Zap, Play, Trophy, Gamepad2, Clock, Moon, ExternalLink, HardDriveDownload, Save, SaveOff } from "lucide-react";
 import { Link } from "react-router-dom";
 import { sound } from "@/lib/sound";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -181,6 +181,20 @@ export const Games = ({ onOpenBreach, onOpenCelestial }: GamesProps) => {
                         </span>
                       ))}
                     </div>
+                    {game.saveNote && (
+                      <p
+                        className={`flex items-start gap-1.5 pt-0.5 font-mono text-[10px] leading-relaxed ${
+                          game.saveStatus === "none" ? "text-muted-foreground/80" : "text-primary/80"
+                        }`}
+                      >
+                        {game.saveStatus === "none" ? (
+                          <SaveOff className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Save className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{game.saveNote}</span>
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"

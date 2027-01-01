@@ -10,6 +10,8 @@ import {
   Maximize2,
   Moon,
   Play,
+  Save,
+  SaveOff,
   Search,
   Skull,
   type LucideIcon,
@@ -37,6 +39,8 @@ interface StoreGame {
   icon: LucideIcon;
   image?: string;
   featured?: boolean;
+  saveStatus?: "auto" | "none";
+  saveNote?: string;
 }
 
 const STORE_GAMES: StoreGame[] = [
@@ -51,6 +55,8 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Open World", "Action", "External"],
     icon: Skull,
     image: "/games/mafia2.jpg",
+    saveStatus: "auto",
+    saveNote: "Progress saves in this browser · F5 quick save / F9 quick load",
   },
   {
     id: "nights-gloria",
@@ -165,7 +171,8 @@ const ArcadeStore = () => {
         game.title.toLowerCase().includes(q) ||
         game.studio.toLowerCase().includes(q) ||
         game.description.toLowerCase().includes(q) ||
-        game.tags.some((t) => t.toLowerCase().includes(q));
+        game.tags.some((t) => t.toLowerCase().includes(q)) ||
+        (game.saveNote?.toLowerCase().includes(q) ?? false);
       return matchesCategory && matchesQuery;
     });
   }, [query, activeCategory]);
@@ -349,6 +356,20 @@ const ArcadeStore = () => {
                         </span>
                       ))}
                     </div>
+                    {game.saveNote && (
+                      <p
+                        className={`flex items-start gap-1.5 pt-0.5 font-mono text-[10px] leading-relaxed ${
+                          game.saveStatus === "none" ? "text-muted-foreground/80" : "text-primary/80"
+                        }`}
+                      >
+                        {game.saveStatus === "none" ? (
+                          <SaveOff className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Save className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span>{game.saveNote}</span>
+                      </p>
+                    )}
                   </div>
 
                   {game.localSrc ? (

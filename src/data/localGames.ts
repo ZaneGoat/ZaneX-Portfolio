@@ -11,6 +11,8 @@ export interface LocalGame {
   tags: string[];
   icon: LucideIcon;
   image: string;
+  saveStatus?: "auto" | "none";
+  saveNote?: string;
 }
 
 /** Games installed in the Local Vault and played in-page with the local player. */
@@ -27,6 +29,8 @@ export const LOCAL_GAMES: LocalGame[] = [
     tags: ["Flash Classic", "Platformer", "Local Vault"],
     icon: Zap,
     image: "/games/fancy-pants-adventure.jpg",
+    saveStatus: "auto",
+    saveNote: "Progress & unlocks auto-save in this browser",
   },
   {
     id: "ai-ai",
@@ -40,5 +44,7 @@ export const LOCAL_GAMES: LocalGame[] = [
     tags: ["Satire", "Adventure RPG", "Local Vault"],
     icon: Cpu,
     image: "/games/ai-ai.jpg",
+    saveStatus: "none",
+    saveNote: "No save support — progress resets on reload",
   },
 ];
