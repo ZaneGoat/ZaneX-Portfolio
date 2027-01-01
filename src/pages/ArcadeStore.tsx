@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState, type MouseEvent as ReactMouseEvent } fr
 import {
   Anchor,
   ArrowUpLeft,
+  Car,
   Crosshair,
   Flame,
   Gauge,
@@ -128,6 +129,21 @@ const STORE_GAMES: StoreGame[] = [
     tags: ["Web", "Interactive", "External"],
     icon: Crosshair,
     image: "/games/nekruha.jpg",
+    mobileReady: true,
+  },
+  {
+    id: "otsechka",
+    title: "Otsechka",
+    studio: "otsechka.online",
+    category: "Arcade",
+    description:
+      "Night drifting from the driver's seat of an old E36. Handbrake, clutch kicks and smoke — earn cash and tune a real simulated engine with turbos, a dyno and your own tune.",
+    url: "https://otsechka.online/en",
+    tags: ["Web", "Driving", "External"],
+    icon: Car,
+    image: "/games/otsechka.jpg",
+    saveStatus: "auto",
+    saveNote: "Progress saves in this browser",
     mobileReady: true,
   },
 ];
