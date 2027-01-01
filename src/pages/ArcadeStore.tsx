@@ -1,12 +1,12 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
 import {
   Anchor,
   ArrowUpLeft,
   Crosshair,
-  ExternalLink,
   Flame,
   Gauge,
   Lock,
+  Maximize2,
   Moon,
   Search,
   Zap,
@@ -63,11 +63,11 @@ const STORE_GAMES: StoreGame[] = [
   {
     id: "fancy-pants-adventure",
     title: "The Fancy Pants Adventure",
-    studio: "Brad Borne // Poki",
+    studio: "Brad Borne // Newgrounds",
     category: "Old But Gold",
     description:
       "Hand-drawn Flash platformer. Run, slide and wall-jump through World 1.",
-    url: "https://poki.com/en/g/fancy-pants-adventure",
+    url: "https://www.newgrounds.com/portal/view/301341",
     tags: ["Flash Classic", "Platformer", "External"],
     icon: Zap,
     image: "/games/fancy-pants-adventure.jpg",
@@ -111,6 +111,33 @@ const STORE_GAMES: StoreGame[] = [
 ];
 
 const CATEGORIES: GameCategory[] = ["All", "Atmospheric", "Arcade", "Old But Gold"];
+
+/**
+ * External games block iframing (X-Frame-Options / CSP frame-ancestors), so
+ * launch them in a popup window sized to the full screen instead. If the
+ * popup is blocked, let the anchor's native target="_blank" behavior run.
+ */
+const launchFullscreen = (e: ReactMouseEvent<HTMLAnchorElement>, url: string) => {
+  sound.playBoot();
+  const scr = window.screen as Screen & { availLeft?: number; availTop?: number };
+  const width = Math.round(scr.availWidth || window.innerWidth);
+  const height = Math.round(scr.availHeight || window.innerHeight);
+  const left = Math.round(scr.availLeft ?? 0);
+  const top = Math.round(scr.availTop ?? 0);
+  const win = window.open(
+    url,
+    "_blank",
+    `popup=yes,width=${width},height=${height},left=${left},top=${top}`
+  );
+  if (!win) return;
+  e.preventDefault();
+  try {
+    win.opener = null;
+  } catch {
+    // Cross-origin opener assignment can be blocked in some browsers.
+  }
+  win.focus();
+};
 
 const ArcadeStore = () => {
   const [showIntro, setShowIntro] = useState(true);
@@ -289,11 +316,11 @@ const ArcadeStore = () => {
                       href={game.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => sound.playBoot()}
+                      onClick={(e) => launchFullscreen(e, game.url!)}
                       className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-background font-mono font-bold py-3 text-xs sm:text-sm hover:bg-primary/90 active:scale-[0.98] transition-all"
                     >
-                      <span>LAUNCH GAME</span>
-                      <ExternalLink className="w-4 h-4" />
+                      <span>LAUNCH FULLSCREEN</span>
+                      <Maximize2 className="w-4 h-4" />
                     </a>
                   ) : (
                     <button
