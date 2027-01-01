@@ -42,6 +42,9 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [fadingOut, setFadingOut] = useState(false);
+  const [runId, setRunId] = useState(0);
+  const [skipTeased, setSkipTeased] = useState(false);
+  const [showSkipMessage, setShowSkipMessage] = useState(false);
   const completedRef = useRef(false);
 
   const finishIntro = useCallback(() => {
@@ -53,15 +56,33 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
     }, 650);
   }, [onComplete]);
 
+  const handleSkipClick = useCallback(() => {
+    // First click: replay the whole ASCII sequence with a playful guilt-trip instead of skipping.
+    if (!skipTeased) {
+      setSkipTeased(true);
+      setShowSkipMessage(true);
+      setFadingOut(false);
+      completedRef.current = false;
+      setRunId((n) => n + 1);
+      return;
+    }
+    setShowSkipMessage(false);
+    finishIntro();
+  }, [finishIntro, skipTeased]);
+
   useEffect(() => {
     if (!isOpen) {
       completedRef.current = false;
       setFadingOut(false);
+      setSkipTeased(false);
+      setShowSkipMessage(false);
       return;
     }
 
     completedRef.current = false;
     setFadingOut(false);
+    // runId is bumped by the first Skip click to replay the full sequence from 0s.
+    void runId;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -633,7 +654,7 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       window.removeEventListener("resize", resizeGrid);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [isOpen, finishIntro]);
+  }, [isOpen, finishIntro, runId]);
 
   if (!isOpen) return null;
 
@@ -645,13 +666,24 @@ export const AsciiIntroOverlay: React.FC<AsciiIntroOverlayProps> = ({
       aria-label="Procedural ASCII Art Intro Animation"
     >
       <canvas ref={canvasRef} className="block w-full h-full select-none" />
-      <button
-        type="button"
-        onClick={finishIntro}
-        className="absolute bottom-6 right-6 rounded-full border border-white/30 bg-black/60 px-5 py-2 font-mono text-xs font-bold text-white hover:bg-white/15"
-      >
-        Skip
-      </button>
+      <div className="absolute bottom-6 right-6 flex flex-col items-end gap-3">
+        {showSkipMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-pulse rounded-md border border-emerald-300/40 bg-black/75 px-3.5 py-2 font-mono text-xs sm:text-sm font-bold text-emerald-300 shadow-[0_0_24px_rgba(0,255,157,0.25)]"
+          >
+            u want to skip this beauty?
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={handleSkipClick}
+          className="rounded-full border border-white/30 bg-black/60 px-5 py-2 font-mono text-xs font-bold text-white hover:bg-white/15"
+        >
+          {skipTeased ? "Skip anyway" : "Skip"}
+        </button>
+      </div>
     </div>
   );
 };
