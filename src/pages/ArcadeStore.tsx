@@ -70,7 +70,7 @@ const STORE_GAMES: StoreGame[] = [
     studio: "madebygloria.com",
     category: "Atmospheric",
     description:
-      "A calm, atmospheric night-time world to wander around in.",
+      "A calm, atmospheric night-time drive.",
     url: "https://nights.madebygloria.com/",
     tags: ["WebGL", "Interactive", "External"],
     icon: Moon,
